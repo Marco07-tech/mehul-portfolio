@@ -344,6 +344,12 @@
       console.log("Opening modal:", id);
       lastFocus = document.activeElement;
       
+      // Scroll to button position first
+      const btn = lastFocus.closest(".timeline__btn");
+      if (btn) {
+        btn.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      
       // Force remove hidden attribute
       if (modal.hasAttribute("hidden")) {
         modal.removeAttribute("hidden");
