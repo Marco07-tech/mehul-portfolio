@@ -331,115 +331,47 @@
 
   /* ========== TIMELINE MEMORY MODALS ========== */
   function initMemoryModals() {
-    const modals = document.querySelectorAll(".memory-modal");
-    /** @type {HTMLElement | null} */
-    let lastFocus = null;
-
-    function openModal(id) {
-      const modal = document.getElementById(id);
-      if (!modal) {
-        console.error("Modal not found:", id);
-        return;
-      }
-      console.log("Opening modal:", id);
-      lastFocus = document.activeElement;
+    const memoryLinks = document.querySelectorAll('.timeline__item');
+    
+    memoryLinks.forEach((item) => {
+      const memoryId = item.getAttribute('data-memory');
+      if (!memoryId) return;
       
-      // Scroll to button position first
-      const btn = lastFocus.closest(".timeline__btn");
+      const modal = document.getElementById(memoryId);
+      if (!modal) return;
+      
+      const btn = item.querySelector('.timeline__btn');
       if (btn) {
-        btn.scrollIntoView({ behavior: "smooth", block: "center" });
-      }
-      
-      // Force remove hidden attribute
-      if (modal.hasAttribute("hidden")) {
-        modal.removeAttribute("hidden");
-      }
-      
-      // Set all display styles immediately
-      modal.style.display = "flex";
-      modal.style.opacity = "1";
-      modal.style.visibility = "visible";
-      modal.style.pointerEvents = "auto";
-      
-      // Add is-open class
-      modal.classList.add("is-open");
-      console.log("Modal is-open class added, visibility:", window.getComputedStyle(modal).visibility);
-      
-      document.body.style.overflow = "hidden";
-      
-      const closeBtn = modal.querySelector(".memory-modal__close");
-      if (closeBtn) {
-        closeBtn.focus({ preventScroll: true });
-      }
-    }
-
-    function closeModal(modal) {
-      modal.classList.remove("is-open");
-      modal.style.opacity = "0";
-      modal.style.visibility = "hidden";
-      modal.style.pointerEvents = "none";
-      document.body.style.overflow = "";
-      window.setTimeout(() => {
-        modal.setAttribute("hidden", "hidden");
-        modal.style.display = "none";
-      }, 350);
-      if (lastFocus && typeof lastFocus.focus === "function") {
-        lastFocus.focus();
-      }
-    }
-
-    document.querySelectorAll(".timeline__item").forEach((item) => {
-      const mid = item.getAttribute("data-memory");
-      if (!mid) return;
-
-      const open = () => openModal(mid);
-
-      const btn = item.querySelector(".timeline__btn");
-      if (btn) {
-        btn.addEventListener("click", (e) => {
+        btn.addEventListener('click', (e) => {
           e.preventDefault();
           e.stopPropagation();
-          open();
+          modal.removeAttribute('hidden');
+          modal.style.display = 'block';
+          modal.scrollIntoView({ behavior: 'smooth', block: 'start' });
         });
       }
-
-      item.addEventListener("click", (e) => {
-        if (e.target.closest(".timeline__btn")) return;
-        open();
-      });
-
-      item.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          open();
-        }
-      });
-
-      item.setAttribute("tabindex", "0");
-      item.setAttribute("role", "button");
     });
 
-    modals.forEach((modal) => {
-      modal.querySelectorAll("[data-close]").forEach((el) => {
-        el.addEventListener("click", (e) => {
+    // Close modal when clicking backdrop or close button
+    document.querySelectorAll('.memory-modal').forEach((modal) => {
+      const backdrop = modal.querySelector('[data-close]');
+      const closeBtn = modal.querySelector('.memory-modal__close');
+      
+      if (closeBtn) {
+        closeBtn.addEventListener('click', (e) => {
           e.preventDefault();
-          e.stopPropagation();
-          closeModal(modal);
+          modal.setAttribute('hidden', 'hidden');
+          modal.style.display = 'none';
         });
-      });
-
-      modal.addEventListener("keydown", (e) => {
-        if (e.key === "Escape") {
+      }
+      
+      if (backdrop) {
+        backdrop.addEventListener('click', (e) => {
           e.preventDefault();
-          closeModal(modal);
-        }
-      });
-
-      modal.addEventListener("click", (e) => {
-        if (e.target === modal || e.target.classList.contains("memory-modal__backdrop")) {
-          closeModal(modal);
-        }
-      });
+          modal.setAttribute('hidden', 'hidden');
+          modal.style.display = 'none';
+        });
+      }
     });
   }
 

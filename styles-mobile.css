@@ -850,110 +850,83 @@ section[id] {
 
 /* Memory modals */
 .memory-modal {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  padding: 1rem;
-  padding-top: 3rem;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transition: opacity 0.2s ease, visibility 0.2s;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  overflow-y: auto;
-  will-change: opacity, visibility;
+  display: none;
+  width: 100%;
+  max-width: 100%;
+  margin: 2rem auto;
+  padding: 1.5rem 1rem;
+  background: rgba(255, 250, 245, 0.8);
+  backdrop-filter: blur(6px);
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(255, 200, 180, 0.3);
+  position: relative;
+  z-index: auto;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
 }
 
 .memory-modal.is-open {
-  opacity: 1 !important;
-  visibility: visible !important;
-  pointer-events: auto !important;
-  display: flex !important;
-  -webkit-overflow-scrolling: touch;
+  display: block;
 }
 
-.memory-modal[hidden] {
-  display: none !important;
-  pointer-events: none;
-}
+
 
 .memory-modal__backdrop {
-  position: absolute;
-  inset: 0;
-  background: rgba(58, 52, 72, 0.5);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  cursor: pointer;
-  z-index: -1;
+  display: none;
 }
 
 .memory-modal__panel {
   position: relative;
-  z-index: 10;
+  z-index: auto;
   max-width: 100%;
   width: 100%;
-  padding: 1.25rem 1rem;
-  border-radius: var(--radius-lg);
+  padding: 0;
+  border-radius: 0;
   max-height: none;
   overflow-y: visible;
-  animation: modalIn 0.25s ease-out both;
+  animation: none;
   pointer-events: auto;
-  will-change: transform, opacity;
-  -webkit-overflow-scrolling: touch;
 }
 
-@keyframes modalIn {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
+
 
 .memory-modal__panel h3 {
   font-family: var(--font-display);
-  font-size: 1.5rem;
+  font-size: 1.3rem;
   margin: 0 0 1rem;
   color: var(--deep-rose);
+  clear: both;
 }
 
 .memory-modal__close {
-  position: absolute;
-  top: 0.75rem;
-  right: 0.75rem;
-  width: 44px;
-  height: 44px;
+  position: static;
+  float: right;
+  margin: 0 0 1rem 1rem;
+  width: 40px;
+  height: 40px;
   border: none;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.9);
-  font-size: 1.6rem;
+  background: rgba(255, 200, 180, 0.7);
+  font-size: 1.4rem;
   line-height: 1;
   cursor: pointer;
   color: var(--ink);
-  transition: background 0.2s, transform 0.2s;
+  transition: background 0.2s;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .memory-modal__close:active {
-  transform: scale(0.9);
-  background: var(--white);
+  background: rgba(255, 180, 160, 0.9);
 }
 
 .memory-modal__grid {
   display: grid;
-  gap: 1rem;
+  gap: 1.5rem;
   grid-template-columns: 1fr;
+  clear: both;
 }
 
 .memory-modal__grid figure {
@@ -967,15 +940,21 @@ section[id] {
   display: block;
   object-fit: cover;
   aspect-ratio: 4 / 3;
-  will-change: auto;
-  -webkit-user-select: none;
-  user-select: none;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.memory-modal__grid img:active {
+  transform: scale(0.98);
 }
 
 .memory-modal__grid figcaption {
-  margin-top: 0.5rem;
-  font-size: 0.85rem;
+  margin-top: 0.75rem;
+  font-size: 0.9rem;
   color: var(--ink-soft);
+  text-align: center;
+  font-style: italic;
+}
   text-align: center;
 }
 
