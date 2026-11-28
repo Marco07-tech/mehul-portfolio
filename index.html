@@ -3,21 +3,26 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Mehul — Developer</title>
+<title>Mehul Kumar — Developer Portfolio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
   :root {
     --bg: #080808;
     --surface: #111111;
-    --border: #1e1e1e;
+    --surface-2: #171717;
+    --border: #222222;
+    --border-hi: #343434;
     --accent: #c8f542;
     --accent2: #f5c842;
+    --accent-pink: #ff5fa8;
     --text: #f0ede6;
-    --muted: #555;
-    --muted2: #333;
+    --muted: #8a877f;
+    --muted2: #4a4843;
+    --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   }
 
   html { scroll-behavior: smooth; }
@@ -27,69 +32,102 @@
     color: var(--text);
     font-family: 'Syne', sans-serif;
     overflow-x: hidden;
-    cursor: none;
+    line-height: 1.5;
+  }
+
+  @media (pointer: fine) {
+    body.custom-cursor { cursor: none; }
+    body.custom-cursor a,
+    body.custom-cursor button,
+    body.custom-cursor [role="button"] { cursor: none; }
   }
 
   /* Custom cursor */
   .cursor {
     position: fixed;
-    width: 10px; height: 10px;
+    width: 10px;
+    height: 10px;
     background: var(--accent);
     border-radius: 50%;
     pointer-events: none;
     z-index: 9999;
     transform: translate(-50%, -50%);
-    transition: transform 0.08s, width 0.2s, height 0.2s, opacity 0.2s;
+    transition: width 0.22s var(--spring), height 0.22s var(--spring), opacity 0.2s, background 0.2s;
     mix-blend-mode: difference;
+    display: none;
   }
-  .cursor.hovered { width: 36px; height: 36px; opacity: 0.6; }
+  @media (pointer: fine) {
+    .cursor { display: block; }
+  }
+  .cursor.hovered {
+    width: 38px;
+    height: 38px;
+    opacity: 0.7;
+  }
 
-  /* Noise overlay */
+  /* Full-screen Sakuga VFX Canvas */
+  #sakuga-fx {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 9000;
+  }
+
+  /* Subtle noise + grid */
   body::before {
     content: '';
     position: fixed;
     inset: 0;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
     pointer-events: none;
-    z-index: 100;
+    z-index: 90;
     opacity: 0.35;
   }
-
-  /* Grid lines */
   .grid-bg {
     position: fixed;
     inset: 0;
     background-image:
       linear-gradient(var(--border) 1px, transparent 1px),
       linear-gradient(90deg, var(--border) 1px, transparent 1px);
-    background-size: 80px 80px;
-    opacity: 0.4;
+    background-size: 72px 72px;
+    opacity: 0.35;
     pointer-events: none;
     z-index: 0;
   }
 
-  /* Nav */
+  /* Navigation */
   nav {
     position: fixed;
     top: 0; left: 0; right: 0;
-    z-index: 50;
-    padding: 20px 48px;
+    z-index: 100;
+    padding: 16px 48px;
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 20px;
     border-bottom: 1px solid var(--border);
-    background: rgba(8,8,8,0.85);
-    backdrop-filter: blur(12px);
+    background: rgba(8, 8, 8, 0.82);
+    backdrop-filter: blur(14px);
   }
   .nav-logo {
-    font-size: 18px;
+    font-size: 19px;
     font-weight: 800;
     letter-spacing: -0.5px;
     color: var(--text);
     text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
   }
   .nav-logo span { color: var(--accent); }
-  .nav-links { display: flex; gap: 32px; list-style: none; }
+
+  .nav-links {
+    display: flex;
+    gap: 28px;
+    list-style: none;
+  }
   .nav-links a {
     font-family: 'DM Mono', monospace;
     font-size: 12px;
@@ -101,8 +139,49 @@
   }
   .nav-links a:hover { color: var(--accent); }
 
-  /* Sections */
-  section { position: relative; z-index: 1; }
+  .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .pill-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border-hi);
+    background: var(--surface);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: transform 0.25s var(--spring), border-color 0.2s, background 0.2s, color 0.2s;
+  }
+  .pill-btn:hover {
+    transform: translateY(-2px) scale(1.03);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .pill-btn:active {
+    transform: scale(0.95);
+  }
+  .pill-btn.active {
+    background: rgba(200, 245, 66, 0.12);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* Layout Container */
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 48px;
+    position: relative;
+    z-index: 1;
+  }
 
   /* Hero */
   #hero {
@@ -110,7 +189,9 @@
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
-    padding: 0 48px 80px;
+    padding-top: 110px;
+    padding-bottom: 84px;
+    position: relative;
   }
   .hero-tag {
     font-family: 'DM Mono', monospace;
@@ -119,21 +200,21 @@
     text-transform: uppercase;
     color: var(--accent);
     margin-bottom: 24px;
-    display: flex;
+    display: inline-flex;
     align-items: center;
     gap: 12px;
   }
   .hero-tag::before {
     content: '';
-    display: inline-block;
-    width: 32px; height: 1px;
+    width: 32px;
+    height: 1px;
     background: var(--accent);
   }
   .hero-name {
-    font-size: clamp(64px, 12vw, 160px);
+    font-size: clamp(58px, 11vw, 148px);
     font-weight: 800;
     line-height: 0.9;
-    letter-spacing: -3px;
+    letter-spacing: -0.04em;
     color: var(--text);
     margin-bottom: 40px;
   }
@@ -142,71 +223,80 @@
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
-    gap: 40px;
+    gap: 32px;
     flex-wrap: wrap;
   }
   .hero-bio {
-    max-width: 420px;
+    max-width: 460px;
     font-family: 'DM Mono', monospace;
     font-size: 13px;
-    line-height: 1.8;
+    line-height: 1.85;
     color: var(--muted);
     font-weight: 300;
   }
-  .hero-bio strong { color: var(--text); font-weight: 400; }
-  .hero-cta {
-    display: inline-flex;
+  .hero-bio strong { color: var(--text); font-weight: 500; }
+
+  .hero-ctas {
+    display: flex;
     align-items: center;
     gap: 12px;
+    flex-wrap: wrap;
+  }
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
     background: var(--accent);
     color: #080808;
     text-decoration: none;
+    border: 2px solid var(--accent);
+    border-radius: 12px;
+    font-family: 'Syne', sans-serif;
     font-size: 13px;
-    font-weight: 700;
-    padding: 14px 28px;
+    font-weight: 800;
+    padding: 14px 24px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    box-shadow: 4px 4px 0 rgba(200, 245, 66, 0.25);
+    transition: transform 0.25s var(--spring), background 0.2s, box-shadow 0.25s var(--spring);
+    cursor: pointer;
+  }
+  .btn-primary:hover {
+    background: var(--accent2);
+    border-color: var(--accent2);
+    transform: translate(-2px, -3px);
+    box-shadow: 6px 7px 0 rgba(245, 200, 66, 0.3);
+  }
+  .btn-primary:active {
+    transform: translate(2px, 2px) scale(0.97);
+    box-shadow: 1px 1px 0 rgba(200, 245, 66, 0.2);
+  }
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface);
+    color: var(--text);
+    text-decoration: none;
+    border: 1.5px solid var(--border-hi);
+    border-radius: 12px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    padding: 14px 20px;
     letter-spacing: 0.05em;
     text-transform: uppercase;
-    transition: transform 0.2s, background 0.2s;
-    white-space: nowrap;
+    transition: transform 0.25s var(--spring), border-color 0.2s, color 0.2s;
+    cursor: pointer;
   }
-  .hero-cta:hover { background: var(--accent2); transform: translateY(-2px); }
-  .hero-cta svg { width: 16px; height: 16px; }
-
-  .hero-scroll {
-    position: absolute;
-    right: 48px;
-    bottom: 80px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-    font-family: 'DM Mono', monospace;
-    font-size: 10px;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    color: var(--muted);
-    writing-mode: vertical-rl;
-  }
-  .hero-scroll::after {
-    content: '';
-    display: block;
-    width: 1px;
-    height: 48px;
-    background: var(--muted2);
-    animation: scrollLine 1.6s ease-in-out infinite;
-  }
-  @keyframes scrollLine {
-    0%, 100% { opacity: 1; transform: scaleY(1); }
-    50% { opacity: 0.3; transform: scaleY(0.3); }
+  .btn-secondary:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    transform: translateY(-2px);
   }
 
-  /* About */
-  #about {
-    padding: 120px 48px;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 80px;
-    align-items: center;
+  /* Section Shared */
+  section.block {
+    padding: 108px 0;
     border-top: 1px solid var(--border);
   }
   .section-label {
@@ -215,48 +305,390 @@
     letter-spacing: 0.2em;
     text-transform: uppercase;
     color: var(--accent);
-    margin-bottom: 20px;
-    display: flex;
+    margin-bottom: 16px;
+    display: inline-flex;
     align-items: center;
     gap: 12px;
   }
   .section-label::before {
     content: '';
-    display: inline-block;
-    width: 24px; height: 1px;
+    width: 24px;
+    height: 1px;
     background: var(--accent);
   }
-  .about-heading {
-    font-size: clamp(32px, 4vw, 52px);
+  .section-heading {
+    font-size: clamp(32px, 4.5vw, 52px);
     font-weight: 800;
     line-height: 1.05;
     letter-spacing: -1.5px;
+  }
+
+  /* Projects (MotionSites-inspired 2-col showcase + Sakuga spring cards) */
+  .projects-top {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
     margin-bottom: 32px;
+  }
+  .filter-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 36px;
+    padding: 12px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+  }
+  .filter-pills {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .filter-pill {
+    padding: 8px 16px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    cursor: pointer;
+    transition: transform 0.25s var(--spring), background 0.2s, color 0.2s, border-color 0.2s;
+  }
+  .filter-pill:hover {
+    color: var(--text);
+    background: var(--surface-2);
+    transform: translateY(-1px);
+  }
+  .filter-pill.active {
+    background: var(--accent);
+    color: #080808;
+    font-weight: 500;
+  }
+  .search-wrap {
+    position: relative;
+    min-width: 220px;
+    flex: 0 1 280px;
+  }
+  .search-input {
+    width: 100%;
+    padding: 9px 14px 9px 36px;
+    border-radius: 999px;
+    border: 1px solid var(--border-hi);
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .search-input:focus { border-color: var(--accent); }
+  .search-icon {
+    position: absolute;
+    left: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    pointer-events: none;
+  }
+
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+  }
+  .showcase-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border-hi);
+    border-radius: 20px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.3s var(--spring), border-color 0.2s, box-shadow 0.3s var(--spring);
+    box-shadow: 0 0 0 rgba(200, 245, 66, 0);
+  }
+  .showcase-card:hover {
+    transform: translateY(-6px);
+    border-color: var(--accent);
+    box-shadow: 6px 8px 0 rgba(200, 245, 66, 0.16);
+  }
+  .showcase-card.hidden { display: none; }
+
+  /* Interactive Preview Stage inside each card */
+  .card-stage {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    background: #0d0d0d;
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+    cursor: pointer;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .stage-badge {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    z-index: 3;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(8, 8, 8, 0.78);
+    border: 1px solid var(--border-hi);
+    color: var(--accent);
+    backdrop-filter: blur(8px);
+  }
+  .stage-hint {
+    position: absolute;
+    bottom: 12px;
+    right: 14px;
+    z-index: 3;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    background: rgba(8, 8, 8, 0.78);
+    padding: 4px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity 0.2s, transform 0.25s var(--spring);
+  }
+  .showcase-card:hover .stage-hint {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Punchout Mini-UI Preview */
+  .preview-punchout {
+    width: 100%;
+    max-width: 340px;
+    background: #f5efe2;
+    color: #2b2118;
+    border: 2.5px solid #2b2118;
+    border-radius: 12px;
+    padding: 14px 16px;
+    box-shadow: 5px 5px 0 #2b2118;
+    font-family: 'DM Mono', monospace;
+    transition: transform 0.35s var(--spring);
+  }
+  .showcase-card:hover .preview-punchout {
+    transform: scale(1.03) rotate(-1deg);
+  }
+  .po-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    font-weight: 500;
+    border-bottom: 1.5px dashed #2b2118;
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+  }
+  .po-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    padding: 5px 0;
+  }
+  .po-chip {
+    background: #7dd3fc;
+    color: #1e1b18;
+    border: 1.5px solid #2b2118;
+    border-radius: 6px;
+    padding: 2px 7px;
+    font-size: 9px;
+    font-weight: 700;
+  }
+  .po-bar {
+    margin-top: 10px;
+    height: 8px;
+    background: #e2d9c8;
+    border: 1.5px solid #2b2118;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .po-fill {
+    width: 72%;
+    height: 100%;
+    background: #2b2118;
+    transition: width 0.5s var(--spring);
+  }
+  .showcase-card:hover .po-fill { width: 92%; }
+
+  /* NCR Diagnostic Mini-UI Preview */
+  .preview-ncr {
+    width: 100%;
+    max-width: 340px;
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1.5px solid #334155;
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+    transition: transform 0.35s var(--spring);
+  }
+  .showcase-card:hover .preview-ncr {
+    transform: scale(1.03) rotate(1deg);
+  }
+  .ncr-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .ncr-brand {
+    font-weight: 800;
+    font-size: 13px;
+    color: #38bdf8;
+  }
+  .ncr-pill {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.14);
+    color: #38bdf8;
+    border: 1px solid rgba(56, 189, 248, 0.3);
+  }
+  .ncr-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .ncr-mini {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 10px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: #cbd5e1;
+  }
+  .ncr-mini strong {
+    display: block;
+    color: #f8fafc;
+    font-size: 11px;
+    margin-bottom: 2px;
+  }
+
+  /* Card Footer (MotionSites compact style + tags) */
+  .card-body {
+    padding: 20px 22px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    flex: 1;
+  }
+  .card-top-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .card-title {
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: -0.4px;
+  }
+  .card-category {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .card-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .icon-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    border: 1px solid var(--border-hi);
+    background: var(--surface-2);
+    color: var(--text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    text-decoration: none;
+    transition: transform 0.25s var(--spring), border-color 0.2s, color 0.2s;
+  }
+  .icon-btn:hover {
+    transform: translateY(-2px) scale(1.06);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .card-desc {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    line-height: 1.7;
+    color: var(--muted);
+  }
+  .card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: auto;
+  }
+  .tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    padding: 4px 9px;
+    border-radius: 6px;
+    border: 1px solid var(--border-hi);
+    color: var(--muted);
+    background: rgba(255, 255, 255, 0.02);
+  }
+
+  /* About */
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 56px;
+    align-items: center;
   }
   .about-text {
     font-family: 'DM Mono', monospace;
     font-size: 13px;
     line-height: 1.9;
     color: var(--muted);
-    font-weight: 300;
+    margin-top: 24px;
   }
-  .about-text strong { color: var(--text); font-weight: 400; }
-  .about-stats {
+  .about-text strong { color: var(--text); font-weight: 500; }
+  .stats-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 2px;
+    gap: 12px;
   }
   .stat-card {
     background: var(--surface);
-    border: 1px solid var(--border);
-    padding: 32px 28px;
-    transition: border-color 0.2s;
+    border: 1.5px solid var(--border-hi);
+    border-radius: 16px;
+    padding: 26px 22px;
+    transition: transform 0.25s var(--spring), border-color 0.2s;
   }
-  .stat-card:hover { border-color: var(--accent); }
+  .stat-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--accent);
+  }
   .stat-num {
-    font-size: 48px;
+    font-size: 42px;
     font-weight: 800;
-    letter-spacing: -2px;
     color: var(--accent);
     line-height: 1;
     margin-bottom: 8px;
@@ -264,197 +696,76 @@
   .stat-label {
     font-family: 'DM Mono', monospace;
     font-size: 11px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
     color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
   }
 
   /* Skills */
-  #skills {
-    padding: 120px 48px;
-    border-top: 1px solid var(--border);
-  }
-  .skills-header {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    margin-bottom: 64px;
-    flex-wrap: wrap;
-    gap: 20px;
-  }
-  .skills-heading {
-    font-size: clamp(32px, 4vw, 52px);
-    font-weight: 800;
-    letter-spacing: -1.5px;
-  }
   .skills-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 2px;
+    gap: 14px;
+    margin-top: 40px;
   }
-  .skill-item {
+  .skill-card {
     background: var(--surface);
-    border: 1px solid var(--border);
-    padding: 36px 32px;
-    display: flex;
-    align-items: center;
-    gap: 20px;
-    transition: background 0.2s, border-color 0.2s, transform 0.2s;
-    position: relative;
-    overflow: hidden;
-  }
-  .skill-item::before {
-    content: '';
-    position: absolute;
-    bottom: 0; left: 0;
-    width: 0; height: 2px;
-    background: var(--accent);
-    transition: width 0.3s;
-  }
-  .skill-item:hover::before { width: 100%; }
-  .skill-item:hover { border-color: var(--muted2); transform: translateY(-2px); }
-  .skill-icon {
-    font-size: 28px;
-    line-height: 1;
-    flex-shrink: 0;
-  }
-  .skill-info { flex: 1; }
-  .skill-name {
-    font-size: 16px;
-    font-weight: 700;
-    margin-bottom: 4px;
-  }
-  .skill-desc {
-    font-family: 'DM Mono', monospace;
-    font-size: 11px;
-    color: var(--muted);
-    line-height: 1.5;
-  }
-  .skill-level {
-    font-family: 'DM Mono', monospace;
-    font-size: 10px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--accent);
-    background: rgba(200, 245, 66, 0.08);
-    padding: 4px 10px;
-    border: 1px solid rgba(200, 245, 66, 0.2);
-    flex-shrink: 0;
-  }
-
-  /* Projects */
-  #projects {
-    padding: 120px 48px;
-    border-top: 1px solid var(--border);
-  }
-  .projects-header {
-    margin-bottom: 64px;
-  }
-  .projects-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 2px;
-  }
-  .project-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    padding: 48px 40px;
+    border: 1.5px solid var(--border-hi);
+    border-radius: 16px;
+    padding: 24px;
     display: flex;
     flex-direction: column;
-    gap: 20px;
-    text-decoration: none;
-    color: var(--text);
-    transition: border-color 0.2s, transform 0.2s;
-    position: relative;
-    overflow: hidden;
+    gap: 14px;
+    transition: transform 0.25s var(--spring), border-color 0.2s, box-shadow 0.25s var(--spring);
   }
-  .project-card::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(135deg, rgba(200,245,66,0.04) 0%, transparent 60%);
-    opacity: 0;
-    transition: opacity 0.3s;
+  .skill-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--accent);
+    box-shadow: 4px 5px 0 rgba(200, 245, 66, 0.14);
   }
-  .project-card:hover { border-color: var(--accent); transform: translateY(-3px); }
-  .project-card:hover::after { opacity: 1; }
-  .project-num {
-    font-family: 'DM Mono', monospace;
-    font-size: 11px;
-    letter-spacing: 0.2em;
-    color: var(--muted2);
-  }
-  .project-title {
-    font-size: 28px;
-    font-weight: 800;
-    letter-spacing: -0.5px;
-    line-height: 1.1;
-  }
-  .project-title .hi { color: var(--accent); }
-  .project-desc {
-    font-family: 'DM Mono', monospace;
-    font-size: 12px;
-    line-height: 1.8;
-    color: var(--muted);
-    font-weight: 300;
-  }
-  .project-tags {
+  .skill-head {
     display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    margin-top: auto;
-  }
-  .tag {
-    font-family: 'DM Mono', monospace;
-    font-size: 10px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--muted);
-    border: 1px solid var(--border);
-    padding: 5px 10px;
-  }
-  .project-link {
-    display: inline-flex;
     align-items: center;
-    gap: 8px;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .skill-title {
+    font-size: 16px;
+    font-weight: 800;
+  }
+  .skill-num {
     font-family: 'DM Mono', monospace;
     font-size: 11px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
     color: var(--accent);
-    text-decoration: none;
-    width: fit-content;
   }
-  .project-link svg { width: 12px; height: 12px; }
-  .project-card.paused { opacity: 0.6; }
-  .paused-badge {
-    position: absolute;
-    top: 20px; right: 20px;
+  .skill-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .skill-chip {
     font-family: 'DM Mono', monospace;
-    font-size: 10px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--accent2);
-    border: 1px solid rgba(245, 200, 66, 0.3);
-    padding: 4px 10px;
-    background: rgba(245, 200, 66, 0.06);
+    font-size: 11px;
+    padding: 5px 10px;
+    border-radius: 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
   }
 
   /* Contact */
-  #contact {
-    padding: 120px 48px;
-    border-top: 1px solid var(--border);
+  .contact-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 80px;
+    gap: 56px;
     align-items: center;
   }
   .contact-big {
-    font-size: clamp(40px, 6vw, 80px);
+    font-size: clamp(38px, 6vw, 72px);
     font-weight: 800;
+    line-height: 0.98;
     letter-spacing: -2px;
-    line-height: 1;
-    margin-bottom: 24px;
+    margin-bottom: 18px;
   }
   .contact-big .accent { color: var(--accent); }
   .contact-sub {
@@ -463,316 +774,683 @@
     color: var(--muted);
     line-height: 1.8;
   }
-  .contact-links {
+  .contact-list {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 12px;
   }
   .contact-item {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 24px 28px;
+    padding: 20px 24px;
+    border-radius: 16px;
     background: var(--surface);
-    border: 1px solid var(--border);
+    border: 1.5px solid var(--border-hi);
     text-decoration: none;
     color: var(--text);
-    transition: border-color 0.2s, transform 0.2s;
-    gap: 20px;
+    cursor: pointer;
+    transition: transform 0.25s var(--spring), border-color 0.2s;
   }
-  .contact-item:hover { border-color: var(--accent); transform: translateX(6px); }
-  .contact-item-left {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
+  .contact-item:hover {
+    transform: translateX(6px);
+    border-color: var(--accent);
   }
-  .contact-item-type {
+  .contact-type {
     font-family: 'DM Mono', monospace;
     font-size: 10px;
-    letter-spacing: 0.15em;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--muted);
   }
-  .contact-item-val {
+  .contact-val {
     font-size: 15px;
     font-weight: 700;
+    margin-top: 3px;
   }
-  .contact-arrow {
-    color: var(--accent);
-    font-size: 20px;
-    transition: transform 0.2s;
-  }
-  .contact-item:hover .contact-arrow { transform: translateX(4px); }
 
   /* Footer */
   footer {
     border-top: 1px solid var(--border);
-    padding: 32px 48px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 16px;
+    padding: 28px 0;
     position: relative;
     z-index: 1;
   }
-  .footer-copy {
+  .footer-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
     font-family: 'DM Mono', monospace;
     font-size: 11px;
     color: var(--muted);
-    letter-spacing: 0.05em;
-  }
-  .footer-built {
-    font-family: 'DM Mono', monospace;
-    font-size: 11px;
-    color: var(--muted2);
-    letter-spacing: 0.05em;
   }
 
-  /* Fade-in animation */
-  .fade-in {
-    opacity: 0;
-    transform: translateY(28px);
-    transition: opacity 0.7s ease, transform 0.7s ease;
+  /* Modals (Project Detail & QR Code) */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.78);
+    backdrop-filter: blur(10px);
+    z-index: 500;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
   }
-  .fade-in.visible {
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    width: 100%;
+    max-width: 560px;
+    background: var(--surface);
+    border: 1.5px solid var(--border-hi);
+    border-radius: 22px;
+    padding: 28px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    animation: popIn 0.28s var(--spring);
+    position: relative;
+  }
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.92) translateY(12px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .modal-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  .modal-title { font-size: 24px; font-weight: 800; }
+  .modal-sub {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    margin-top: 4px;
+  }
+  .qr-box {
+    background: #ffffff;
+    padding: 16px;
+    border-radius: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin: 12px auto 16px;
+    border: 3px solid var(--accent);
+  }
+  .qr-box svg, .qr-box img { display: block; width: 180px; height: 180px; }
+  .qr-center { text-align: center; }
+  .modal-desc {
+    font-family: 'DM Mono', monospace;
+    font-size: 12.5px;
+    line-height: 1.8;
+    color: var(--muted);
+    margin-bottom: 18px;
+  }
+  .modal-footer {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+  }
+
+  /* Scroll reveal */
+  .reveal {
+    opacity: 0;
+    transform: translateY(22px);
+    transition: opacity 0.6s ease, transform 0.6s var(--spring);
+  }
+  .reveal.visible {
     opacity: 1;
     transform: translateY(0);
   }
 
-  /* Responsive */
-  @media (max-width: 768px) {
-    nav { padding: 16px 24px; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .projects-grid, .skills-grid, .about-grid, .contact-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 720px) {
+    nav { padding: 14px 20px; }
     .nav-links { display: none; }
-    #hero { padding: 0 24px 64px; }
-    #about, #contact { grid-template-columns: 1fr; gap: 48px; padding: 80px 24px; }
-    #skills, #projects { padding: 80px 24px; }
-    .skills-grid { grid-template-columns: 1fr; }
-    .projects-grid { grid-template-columns: 1fr; }
-    .about-stats { grid-template-columns: 1fr 1fr; }
-    .hero-scroll { display: none; }
-    footer { padding: 24px; }
+    .container { padding: 0 20px; }
+    section.block { padding: 76px 0; }
   }
 </style>
 </head>
-<body>
+<body class="custom-cursor">
 
 <div class="cursor" id="cursor"></div>
+<canvas id="sakuga-fx"></canvas>
 <div class="grid-bg"></div>
 
 <nav>
   <a class="nav-logo" href="#hero">MK<span>.</span></a>
   <ul class="nav-links">
+    <li><a href="#projects">Projects</a></li>
     <li><a href="#about">About</a></li>
     <li><a href="#skills">Skills</a></li>
-    <li><a href="#projects">Projects</a></li>
     <li><a href="#contact">Contact</a></li>
   </ul>
+  <div class="nav-actions">
+    <button class="pill-btn active" id="vfx-toggle" type="button" title="Toggle Sakuga click VFX">VFX: ON</button>
+    <button class="pill-btn" id="open-site-qr" type="button" title="Scan QR to open portfolio">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h3M20 14v3"/></svg>
+      QR
+    </button>
+  </div>
 </nav>
 
-<!-- HERO -->
-<section id="hero">
-  <div class="hero-tag">Available for freelance work</div>
-  <h3 class="hero-name">Mehul<br>Kumar<span class="accent">.</span></h3>
-  <div class="hero-bottom">
-    <p class="hero-bio">
-      <strong>BCA Student</strong> &amp; aspiring developer based in <strong>Delhi, India.</strong><br>
-      Building for the web, one pixel at a time.<br>
-      HTML · CSS · React · Game Dev
-    </p>
-    <a href="mailto:Mehulkr89@gmail.com" class="hero-cta">
-      Get in touch
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-    </a>
-  </div>
-  <div class="hero-scroll">Scroll</div>
-</section>
-
-<!-- ABOUT -->
-<section id="about">
-  <div class="fade-in">
-    <div class="section-label">About me</div>
-    <h2 class="about-heading">Developer<br>in progress.</h2>
-    <p class="about-text">
-      I'm a <strong>2nd year BCA student</strong> from Delhi with a passion for turning ideas into real products. I focus on <strong>web development, app development,</strong> and <strong>game development</strong> — always picking up new skills and pushing my work forward every day.<br><br>
-      I believe in learning by building. Every project teaches me something new, and I'm always looking for the next challenge.
-    </p>
-  </div>
-  <div class="about-stats fade-in">
-    <div class="stat-card">
-      <div class="stat-num">2+</div>
-      <div class="stat-label">Years learning to code</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-num">2+</div>
-      <div class="stat-label">Hackathons participated</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-num">3+</div>
-      <div class="stat-label">Projects built</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-num">∞</div>
-      <div class="stat-label">Skills still learning</div>
-    </div>
-  </div>
-</section>
-
-<!-- SKILLS -->
-<section id="skills">
-  <div class="skills-header fade-in">
-    <div>
-      <div class="section-label">What I know</div>
-      <h2 class="skills-heading">My stack.</h2>
-    </div>
-  </div>
-  <div class="skills-grid">
-    <div class="skill-item fade-in">
-      <div class="skill-icon">🎨</div>
-      <div class="skill-info">
-        <div class="skill-name">HTML / CSS</div>
-        <div class="skill-desc">Layouts, animations, responsive design</div>
-      </div>
-      <div class="skill-level">Strong</div>
-    </div>
-    <div class="skill-item fade-in">
-      <div class="skill-icon">⚛️</div>
-      <div class="skill-info">
-        <div class="skill-name">React</div>
-        <div class="skill-desc">Component-based UI development</div>
-      </div>
-      <div class="skill-level">Growing</div>
-    </div>
-    <div class="skill-item fade-in">
-      <div class="skill-icon">🎮</div>
-      <div class="skill-info">
-        <div class="skill-name">Game Development</div>
-        <div class="skill-desc">Roblox Studio, Lua scripting</div>
-      </div>
-      <div class="skill-level">Exploring</div>
-    </div>
-    <div class="skill-item fade-in">
-      <div class="skill-icon">🛠️</div>
-      <div class="skill-info">
-        <div class="skill-name">Tools</div>
-        <div class="skill-desc">VS Code, GitHub, Netlify, Vercel</div>
-      </div>
-      <div class="skill-level">Daily</div>
-    </div>
-    <div class="skill-item fade-in">
-      <div class="skill-icon">🔒</div>
-      <div class="skill-info">
-        <div class="skill-name">Cybersecurity</div>
-        <div class="skill-desc">Fundamentals, web security basics</div>
-      </div>
-      <div class="skill-level">Learning</div>
-    </div>
-    <div class="skill-item fade-in">
-      <div class="skill-icon">📱</div>
-      <div class="skill-info">
-        <div class="skill-name">App Development</div>
-        <div class="skill-desc">PWA, mobile-first web apps</div>
-      </div>
-      <div class="skill-level">Growing</div>
-    </div>
-  </div>
-</section>
-
-<!-- PROJECTS -->
-<section id="projects">
-  <div class="projects-header fade-in">
-    <div class="section-label">What I've built</div>
-    <h2 class="skills-heading">Projects.</h2>
-  </div>
-  <div class="projects-grid">
-    <div class="project-card fade-in" onclick="window.open('https://ncr-diagnostic-six.vercel.app/', '_blank')">
-      <div class="project-num">01</div>
-      <div class="project-title">NCR Diagnostic<span class="hi">.</span></div>
-      <p class="project-desc">
-        A professional website built for a real diagnostic clinic. Clean, responsive, and functional — giving patients all the info they need before walking in the door.
+<main class="container">
+  <!-- HERO -->
+  <section id="hero">
+    <div class="hero-tag">Available for freelance &amp; collaborations</div>
+    <h1 class="hero-name">Mehul<br>Kumar<span class="accent">.</span></h1>
+    <div class="hero-bottom">
+      <p class="hero-bio">
+        <strong>BCA Student</strong> &amp; web developer based in <strong>Delhi, India.</strong><br>
+        Building responsive web apps, clean interfaces, and AI-assisted products.
       </p>
-      <div class="project-tags">
-        <span class="tag">HTML</span>
-        <span class="tag">CSS</span>
-        <span class="tag">JavaScript</span>
-        <span class="tag">Vercel</span>
+      <div class="hero-ctas">
+        <a href="#projects" class="btn-primary fx-trigger">
+          Explore Projects
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+        <a href="mailto:Mehulkr89@gmail.com" class="btn-secondary fx-trigger">Get in touch</a>
       </div>
-      <span class="project-link">
-        Visit site
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-      </span>
+    </div>
+  </section>
+
+  <!-- PROJECTS -->
+  <section id="projects" class="block">
+    <div class="projects-top reveal">
+      <div>
+        <div class="section-label">Selected Work</div>
+        <h2 class="section-heading">Projects.</h2>
+      </div>
     </div>
 
-    <div class="project-card paused fade-in">
-      <div class="paused-badge">On hold</div>
-      <div class="project-num">02</div>
-      <div class="project-title">Fit<span class="hi">AI</span></div>
-      <p class="project-desc">
-        A full-stack fitness PWA powered by Gemini 2.0 AI. Features AI-powered meal planning, Indian food database, workout tracking, and personalized health insights. Paused for future development.
-      </p>
-      <div class="project-tags">
-        <span class="tag">JavaScript</span>
-        <span class="tag">Supabase</span>
-        <span class="tag">Gemini AI</span>
-        <span class="tag">Node.js</span>
-        <span class="tag">PWA</span>
+    <div class="filter-bar reveal">
+      <div class="filter-pills" id="filter-pills">
+        <button class="filter-pill active fx-trigger" data-filter="all" type="button">All (2)</button>
+        <button class="filter-pill fx-trigger" data-filter="web-app" type="button">Web Apps</button>
+        <button class="filter-pill fx-trigger" data-filter="client" type="button">Client Work</button>
       </div>
-      <span class="project-link" style="color:var(--muted)">
-        In development
-      </span>
+      <div class="search-wrap">
+        <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input class="search-input" id="project-search" type="search" placeholder="Search projects or tech...">
+      </div>
     </div>
-  </div>
-</section>
 
-<!-- CONTACT -->
-<section id="contact">
-  <div class="fade-in">
-    <div class="section-label">Get in touch</div>
-    <div class="contact-big">Let's<br>work<br><span class="accent">together.</span></div>
-    <p class="contact-sub">
-      Open to freelance projects,<br>
-      collaborations &amp; new opportunities.
-    </p>
-  </div>
-  <div class="contact-links fade-in">
-    <a href="mailto:Mehulkr89@gmail.com" class="contact-item">
-      <div class="contact-item-left">
-        <span class="contact-item-type">Email</span>
-        <span class="contact-item-val">Mehulkr89@gmail.com</span>
+    <div class="projects-grid" id="projects-grid">
+      <!-- Project 1: Punchout -->
+      <article class="showcase-card reveal" data-category="web-app" data-search="punchout habit tracker receipt localstorage html5 css3 javascript">
+        <div class="card-stage fx-trigger" onclick="openProjectModal('punchout')">
+          <span class="stage-badge">Web App</span>
+          <div class="preview-punchout">
+            <div class="po-head">
+              <span>ORDER #0042</span>
+              <span>DAILY MANIFEST</span>
+            </div>
+            <div class="po-row"><span>01 · Code 60m</span><span class="po-chip">PUNCHED</span></div>
+            <div class="po-row"><span>02 · Gym Session</span><span class="po-chip">PUNCHED</span></div>
+            <div class="po-row"><span>03 · Water 3L</span><span class="po-chip">PENDING</span></div>
+            <div class="po-bar"><div class="po-fill"></div></div>
+          </div>
+          <span class="stage-hint">Click for details &amp; QR</span>
+        </div>
+        <div class="card-body">
+          <div class="card-top-row">
+            <div>
+              <h3 class="card-title">Punchout</h3>
+              <div class="card-category">Daily Habit Tracker · Web App</div>
+            </div>
+            <div class="card-actions">
+              <button class="icon-btn fx-trigger" type="button" title="Show QR Code" onclick="openQrModal('Punchout', 'https://marco07-tech.github.io/Punchout/')">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z"/></svg>
+              </button>
+              <a class="icon-btn fx-trigger" href="https://marco07-tech.github.io/Punchout/" target="_blank" rel="noopener" title="Visit live site">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              </a>
+            </div>
+          </div>
+          <p class="card-desc">
+            A retro store-receipt themed daily habit tracker ("Daily Manifest") with completion ring, streak &amp; rest-day tracking, custom habit scheduling, and interval reminders.
+          </p>
+          <div class="card-tags">
+            <span class="tag">HTML5</span>
+            <span class="tag">CSS3</span>
+            <span class="tag">JavaScript</span>
+            <span class="tag">LocalStorage</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Project 2: NCR Diagnostic -->
+      <article class="showcase-card reveal" data-category="client" data-search="ncr diagnostic clinic website responsive html5 css3 vercel">
+        <div class="card-stage fx-trigger" onclick="openProjectModal('ncr')">
+          <span class="stage-badge">Client Work</span>
+          <div class="preview-ncr">
+            <div class="ncr-top">
+              <span class="ncr-brand">NCR Diagnostic.</span>
+              <span class="ncr-pill">Clinic Portal</span>
+            </div>
+            <div class="ncr-cards">
+              <div class="ncr-mini"><strong>Lab Tests</strong>Blood, CBC &amp; Panels</div>
+              <div class="ncr-mini"><strong>Timings</strong>Open Mon–Sun</div>
+              <div class="ncr-mini"><strong>Reports</strong>Fast Turnaround</div>
+              <div class="ncr-mini"><strong>Location</strong>Delhi NCR</div>
+            </div>
+          </div>
+          <span class="stage-hint">Click for details &amp; QR</span>
+        </div>
+        <div class="card-body">
+          <div class="card-top-row">
+            <div>
+              <h3 class="card-title">NCR Diagnostic</h3>
+              <div class="card-category">Diagnostic Clinic · Client Website</div>
+            </div>
+            <div class="card-actions">
+              <button class="icon-btn fx-trigger" type="button" title="Show QR Code" onclick="openQrModal('NCR Diagnostic', 'https://ncr-diagnostic-six.vercel.app/')">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z"/></svg>
+              </button>
+              <a class="icon-btn fx-trigger" href="https://ncr-diagnostic-six.vercel.app/" target="_blank" rel="noopener" title="Visit live site">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              </a>
+            </div>
+          </div>
+          <p class="card-desc">
+            A responsive website built for a real diagnostic clinic — giving patients clear information on tests, timings, and clinic details before walking in.
+          </p>
+          <div class="card-tags">
+            <span class="tag">Responsive Design</span>
+            <span class="tag">HTML5</span>
+            <span class="tag">CSS3</span>
+            <span class="tag">Vercel</span>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about" class="block">
+    <div class="about-grid">
+      <div class="reveal">
+        <div class="section-label">About Me</div>
+        <h2 class="section-heading">Developer<br>in progress.</h2>
+        <p class="about-text">
+          I'm a <strong>BCA student</strong> from Delhi with a passion for turning ideas into real, usable products. I focus on <strong>responsive web development</strong>, <strong>REST APIs &amp; backend integrations</strong>, and <strong>AI-assisted development</strong> to ship faster and cleaner.<br><br>
+          I believe in learning by building — every project sharpens my problem-solving and engineering instincts.
+        </p>
       </div>
-      <span class="contact-arrow">→</span>
-    </a>
-  </div>
-</section>
+      <div class="stats-grid reveal">
+        <div class="stat-card">
+          <div class="stat-num">2+</div>
+          <div class="stat-label">Years coding</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">2+</div>
+          <div class="stat-label">Hackathons</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">5</div>
+          <div class="stat-label">Core skill areas</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">∞</div>
+          <div class="stat-label">Always learning</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SKILLS -->
+  <section id="skills" class="block">
+    <div class="reveal">
+      <div class="section-label">Capabilities</div>
+      <h2 class="section-heading">My stack.</h2>
+    </div>
+    <div class="skills-grid">
+      <div class="skill-card reveal">
+        <div class="skill-head">
+          <div class="skill-title">Frontend</div>
+          <span class="skill-num">01</span>
+        </div>
+        <div class="skill-chips">
+          <span class="skill-chip">Responsive Design</span>
+          <span class="skill-chip">HTML5</span>
+          <span class="skill-chip">CSS3</span>
+        </div>
+      </div>
+
+      <div class="skill-card reveal">
+        <div class="skill-head">
+          <div class="skill-title">Data &amp; Systems</div>
+          <span class="skill-num">02</span>
+        </div>
+        <div class="skill-chips">
+          <span class="skill-chip">Supabase</span>
+          <span class="skill-chip">LocalStorage</span>
+          <span class="skill-chip">REST APIs</span>
+          <span class="skill-chip">C</span>
+          <span class="skill-chip">C++</span>
+        </div>
+      </div>
+
+      <div class="skill-card reveal">
+        <div class="skill-head">
+          <div class="skill-title">Tools &amp; Deploy</div>
+          <span class="skill-num">03</span>
+        </div>
+        <div class="skill-chips">
+          <span class="skill-chip">Git</span>
+          <span class="skill-chip">GitHub</span>
+          <span class="skill-chip">VS Code</span>
+          <span class="skill-chip">Vercel</span>
+        </div>
+      </div>
+
+      <div class="skill-card reveal">
+        <div class="skill-head">
+          <div class="skill-title">AI Workflow</div>
+          <span class="skill-num">04</span>
+        </div>
+        <div class="skill-chips">
+          <span class="skill-chip">OpenCode</span>
+          <span class="skill-chip">GitHub Copilot</span>
+          <span class="skill-chip">Claude</span>
+          <span class="skill-chip">AI-assisted Development</span>
+          <span class="skill-chip">Prompt Engineering</span>
+        </div>
+      </div>
+
+      <div class="skill-card reveal">
+        <div class="skill-head">
+          <div class="skill-title">Engineering</div>
+          <span class="skill-num">05</span>
+        </div>
+        <div class="skill-chips">
+          <span class="skill-chip">Problem Solving</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact" class="block">
+    <div class="contact-grid">
+      <div class="reveal">
+        <div class="section-label">Get in touch</div>
+        <div class="contact-big">Let's<br>work<br><span class="accent">together.</span></div>
+        <p class="contact-sub">
+          Open to freelance projects, collaborations &amp; new opportunities.
+        </p>
+      </div>
+      <div class="contact-list reveal">
+        <a href="mailto:Mehulkr89@gmail.com" class="contact-item fx-trigger">
+          <div>
+            <div class="contact-type">Email</div>
+            <div class="contact-val">Mehulkr89@gmail.com</div>
+          </div>
+          <span style="color:var(--accent);font-size:20px;">→</span>
+        </a>
+        <button type="button" class="contact-item fx-trigger" onclick="openQrModal('Mehul Kumar Portfolio', 'https://mehul-portfolio-nine.vercel.app/')">
+          <div style="text-align:left;">
+            <div class="contact-type">Quick Share</div>
+            <div class="contact-val">Scan QR to jump to website</div>
+          </div>
+          <span style="color:var(--accent);font-size:18px;">⊞</span>
+        </button>
+      </div>
+    </div>
+  </section>
+</main>
 
 <footer>
-  <span class="footer-copy">© 2025 Mehul Kumar. Delhi, India.</span>
-  <span class="footer-built">Built with HTML · CSS · JS</span>
+  <div class="container footer-inner">
+    <span>© 2026 Mehul Kumar · Delhi, India</span>
+    <span>Option A · Single-File Motion + Sakuga VFX</span>
+  </div>
 </footer>
 
+<!-- Project Detail / QR Modal -->
+<div class="modal-backdrop" id="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div>
+        <h3 class="modal-title" id="modal-title">Title</h3>
+        <div class="modal-sub" id="modal-sub">Subtitle</div>
+      </div>
+      <button class="icon-btn" type="button" id="modal-close" aria-label="Close modal">✕</button>
+    </div>
+    <p class="modal-desc" id="modal-desc"></p>
+    <div class="qr-center">
+      <div class="qr-box" id="qr-container"></div>
+      <div style="font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);" id="qr-url-label"></div>
+    </div>
+    <div class="modal-footer">
+      <a class="btn-primary fx-trigger" id="modal-visit" href="#" target="_blank" rel="noopener">Visit Live Site →</a>
+      <button class="btn-secondary fx-trigger" id="modal-copy" type="button">Copy Link</button>
+    </div>
+  </div>
+</div>
+
 <script>
-  // Custom cursor
+  // Project Data
+  const PROJECTS = {
+    punchout: {
+      title: 'Punchout',
+      sub: 'Daily Habit Tracker · Web App',
+      desc: 'A retro store-receipt themed daily habit tracker ("Daily Manifest") featuring a completion progress ring, streak & rest-day tracking, category presets, custom day scheduling, and interval reminders.',
+      url: 'https://marco07-tech.github.io/Punchout/'
+    },
+    ncr: {
+      title: 'NCR Diagnostic',
+      sub: 'Diagnostic Clinic · Client Website',
+      desc: 'A clean, responsive website built for a real diagnostic clinic — helping patients explore available tests, clinic timings, and contact details before walking in.',
+      url: 'https://ncr-diagnostic-six.vercel.app/'
+    }
+  };
+
+  // Custom Cursor
   const cursor = document.getElementById('cursor');
   document.addEventListener('mousemove', e => {
     cursor.style.left = e.clientX + 'px';
     cursor.style.top = e.clientY + 'px';
   });
-  document.querySelectorAll('a, button, .project-card, .skill-item, .contact-item').forEach(el => {
+  document.querySelectorAll('a, button, .card-stage, .skill-card, .stat-card').forEach(el => {
     el.addEventListener('mouseenter', () => cursor.classList.add('hovered'));
     el.addEventListener('mouseleave', () => cursor.classList.remove('hovered'));
   });
 
-  // Intersection Observer for fade-in
+  // Sakuga 2D Canvas VFX (impact bursts on click)
+  const canvas = document.getElementById('sakuga-fx');
+  const ctx = canvas.getContext('2d');
+  let vfxEnabled = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const vfxToggle = document.getElementById('vfx-toggle');
+  const particles = [];
+
+  function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+
+  vfxToggle.textContent = vfxEnabled ? 'VFX: ON' : 'VFX: OFF';
+  vfxToggle.classList.toggle('active', vfxEnabled);
+  vfxToggle.addEventListener('click', (e) => {
+    vfxEnabled = !vfxEnabled;
+    vfxToggle.textContent = vfxEnabled ? 'VFX: ON' : 'VFX: OFF';
+    vfxToggle.classList.toggle('active', vfxEnabled);
+    if (vfxEnabled) spawnBurst(e.clientX, e.clientY);
+  });
+
+  function spawnBurst(x, y) {
+    if (!vfxEnabled) return;
+    const colors = ['#c8f542', '#f5c842', '#ff5fa8', '#f0ede6'];
+    for (let i = 0; i < 14; i++) {
+      const angle = (Math.PI * 2 * i) / 14 + (Math.random() - 0.5) * 0.35;
+      const speed = 2.8 + Math.random() * 5.2;
+      particles.push({
+        x, y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        size: 3 + Math.random() * 4,
+        alpha: 1,
+        color: colors[i % colors.length],
+        type: i % 3 === 0 ? 'spike' : 'dot'
+      });
+    }
+  }
+
+  function animateFx() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vx *= 0.92;
+      p.vy *= 0.92;
+      p.alpha -= 0.035;
+      if (p.alpha <= 0) {
+        particles.splice(i, 1);
+        continue;
+      }
+      ctx.save();
+      ctx.globalAlpha = p.alpha;
+      ctx.fillStyle = p.color;
+      ctx.strokeStyle = p.color;
+      if (p.type === 'spike') {
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+        ctx.lineTo(p.x - p.vx * 2.5, p.y - p.vy * 2.5);
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size * p.alpha, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+    requestAnimationFrame(animateFx);
+  }
+  animateFx();
+
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('.fx-trigger')) {
+      spawnBurst(e.clientX, e.clientY);
+    }
+  });
+
+  // Filter + Search
+  let activeFilter = 'all';
+  const cards = Array.from(document.querySelectorAll('.showcase-card'));
+  const searchInput = document.getElementById('project-search');
+
+  function applyFilters() {
+    const q = searchInput.value.trim().toLowerCase();
+    cards.forEach(card => {
+      const catMatch = activeFilter === 'all' || card.dataset.category === activeFilter;
+      const textMatch = !q || card.dataset.search.includes(q);
+      card.classList.toggle('hidden', !(catMatch && textMatch));
+    });
+  }
+
+  document.querySelectorAll('.filter-pill').forEach(pill => {
+    pill.addEventListener('click', () => {
+      document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+      pill.classList.add('active');
+      activeFilter = pill.dataset.filter;
+      applyFilters();
+    });
+  });
+  searchInput.addEventListener('input', applyFilters);
+
+  // Modal & QR Code
+  const backdrop = document.getElementById('modal-backdrop');
+  const modalTitle = document.getElementById('modal-title');
+  const modalSub = document.getElementById('modal-sub');
+  const modalDesc = document.getElementById('modal-desc');
+  const modalVisit = document.getElementById('modal-visit');
+  const modalCopy = document.getElementById('modal-copy');
+  const qrContainer = document.getElementById('qr-container');
+  const qrUrlLabel = document.getElementById('qr-url-label');
+  let currentUrl = '';
+
+  function renderQr(url) {
+    qrContainer.innerHTML = '';
+    if (typeof qrcode === 'function') {
+      const qr = qrcode(0, 'M');
+      qr.addData(url);
+      qr.make();
+      qrContainer.innerHTML = qr.createSvgTag({ cellSize: 5, margin: 0 });
+    } else {
+      qrContainer.textContent = url;
+    }
+    qrUrlLabel.textContent = url;
+  }
+
+  function openProjectModal(key) {
+    const p = PROJECTS[key];
+    if (!p) return;
+    currentUrl = p.url;
+    modalTitle.textContent = p.title;
+    modalSub.textContent = p.sub;
+    modalDesc.textContent = p.desc;
+    modalVisit.href = p.url;
+    renderQr(p.url);
+    backdrop.classList.add('open');
+  }
+
+  function openQrModal(title, url) {
+    currentUrl = url;
+    modalTitle.textContent = title;
+    modalSub.textContent = 'Scan QR Code to open on mobile';
+    modalDesc.textContent = 'Point your phone camera at the QR code below to jump directly to the live website.';
+    modalVisit.href = url;
+    renderQr(url);
+    backdrop.classList.add('open');
+  }
+
+  document.getElementById('open-site-qr').addEventListener('click', () => {
+    openQrModal('Mehul Kumar Portfolio', 'https://mehul-portfolio-nine.vercel.app/');
+  });
+  document.getElementById('modal-close').addEventListener('click', () => backdrop.classList.remove('open'));
+  backdrop.addEventListener('click', (e) => {
+    if (e.target === backdrop) backdrop.classList.remove('open');
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') backdrop.classList.remove('open');
+  });
+  modalCopy.addEventListener('click', () => {
+    if (!currentUrl) return;
+    navigator.clipboard?.writeText(currentUrl);
+    modalCopy.textContent = 'Copied!';
+    setTimeout(() => { modalCopy.textContent = 'Copy Link'; }, 1500);
+  });
+
+  // Scroll Reveal
   const observer = new IntersectionObserver((entries) => {
     entries.forEach((entry, i) => {
       if (entry.isIntersecting) {
-        setTimeout(() => entry.target.classList.add('visible'), i * 80);
+        setTimeout(() => entry.target.classList.add('visible'), i * 60);
         observer.unobserve(entry.target);
       }
     });
-  }, { threshold: 0.1 });
-
-  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+  }, { threshold: 0.08 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
 </script>
 </body>
 </html>
