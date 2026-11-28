@@ -583,6 +583,65 @@
     margin-bottom: 2px;
   }
 
+  /* StudyStack Mini-UI Preview */
+  .preview-studystack {
+    width: 100%;
+    max-width: 340px;
+    background: #fefcf3;
+    color: #111111;
+    border: 2.5px solid #111111;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 5px 5px 0 #111111;
+    transition: transform 0.35s var(--spring);
+  }
+  .showcase-card:hover .preview-studystack {
+    transform: scale(1.03) rotate(-0.8deg);
+  }
+  .ss-banner {
+    background: #fde047;
+    border-bottom: 2px solid #111111;
+    padding: 9px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 800;
+  }
+  .ss-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    background: #f9a8d4;
+    border: 1.5px solid #111111;
+    border-radius: 6px;
+    padding: 2px 7px;
+  }
+  .ss-body {
+    padding: 12px 14px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .ss-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #ffffff;
+    border: 1.5px solid #111111;
+    border-radius: 7px;
+    padding: 6px 9px;
+  }
+  .ss-chip-blue {
+    background: #7dd3fc;
+    border: 1.5px solid #111111;
+    border-radius: 5px;
+    padding: 1px 6px;
+    font-size: 9px;
+    font-weight: 700;
+  }
+
   /* Card Footer (MotionSites compact style + tags) */
   .card-body {
     padding: 20px 22px 22px;
@@ -981,7 +1040,7 @@
 
     <div class="filter-bar reveal">
       <div class="filter-pills" id="filter-pills">
-        <button class="filter-pill active fx-trigger" data-filter="all" type="button">All (2)</button>
+        <button class="filter-pill active fx-trigger" data-filter="all" type="button">All (3)</button>
         <button class="filter-pill fx-trigger" data-filter="web-app" type="button">Web Apps</button>
         <button class="filter-pill fx-trigger" data-filter="client" type="button">Client Work</button>
       </div>
@@ -1075,6 +1134,56 @@
             <span class="tag">Responsive Design</span>
             <span class="tag">HTML5</span>
             <span class="tag">CSS3</span>
+            <span class="tag">Vercel</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Project 3: StudyStack -->
+      <article class="showcase-card reveal" data-category="web-app" data-search="studystack study planner skill gap tracker roadmap localstorage html5 css3 javascript vercel">
+        <div class="card-stage fx-trigger" onclick="openProjectModal('studystack')">
+          <span class="stage-badge">Web App</span>
+          <div class="preview-studystack">
+            <div class="ss-banner">
+              <span>StudyStack</span>
+              <span class="ss-badge">8 TECH ROLES</span>
+            </div>
+            <div class="ss-body">
+              <div class="ss-row">
+                <span>Role: Web Developer</span>
+                <span class="ss-chip-blue">74% READY</span>
+              </div>
+              <div class="ss-row">
+                <span>Weekly Schedule</span>
+                <span class="ss-chip-blue">2h / DAY</span>
+              </div>
+            </div>
+          </div>
+          <span class="stage-hint">Click for details &amp; QR</span>
+        </div>
+        <div class="card-body">
+          <div class="card-top-row">
+            <div>
+              <h3 class="card-title">StudyStack</h3>
+              <div class="card-category">Study Planner &amp; Skill Tracker · Web App</div>
+            </div>
+            <div class="card-actions">
+              <button class="icon-btn fx-trigger" type="button" title="Show QR Code" onclick="openQrModal('StudyStack', 'https://studystack-ruby.vercel.app/')">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z"/></svg>
+              </button>
+              <a class="icon-btn fx-trigger" href="https://studystack-ruby.vercel.app/" target="_blank" rel="noopener" title="Visit live site">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              </a>
+            </div>
+          </div>
+          <p class="card-desc">
+            A neo-brutalist career-role study planner and skill-gap tracker across 8 tech roles — with readiness tracking, curated YouTube resources, customizable weekly schedules, and LocalStorage persistence.
+          </p>
+          <div class="card-tags">
+            <span class="tag">HTML5</span>
+            <span class="tag">CSS3</span>
+            <span class="tag">JavaScript</span>
+            <span class="tag">LocalStorage</span>
             <span class="tag">Vercel</span>
           </div>
         </div>
@@ -1259,6 +1368,12 @@
       sub: 'Thyrocare Partner · Client Website',
       desc: 'A responsive client website for NCR Diagnostics (Authorized Thyrocare Partner) — featuring doorstep blood sample collection in Delhi & Noida, health checkup packages, morning slot booking via WhatsApp/call, and 24-hour digital reports.',
       url: 'https://thyrocareweb.vercel.app/'
+    },
+    studystack: {
+      title: 'StudyStack',
+      sub: 'Study Planner & Skill Tracker · Web App',
+      desc: 'A neo-brutalist career-role study planner and skill-gap tracker across 8 target tech roles — featuring readiness percentage, hour estimates, curated YouTube resource links, customizable weekly schedules, and browser LocalStorage persistence.',
+      url: 'https://studystack-ruby.vercel.app/'
     }
   };
 
