@@ -22,6 +22,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/animejs@4.5.0/dist/bundles/anime.umd.min.js"></script>
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -233,6 +234,7 @@
     color: var(--text);
     margin-bottom: 40px;
   }
+  .hero-line { display: inline-block; }
   .hero-name .accent { color: var(--accent); }
   .hero-bottom {
     display: flex;
@@ -425,11 +427,10 @@
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    transition: transform 0.3s var(--spring), border-color 0.2s, box-shadow 0.3s var(--spring);
+    transition: border-color 0.2s, box-shadow 0.3s var(--spring);
     box-shadow: 0 0 0 rgba(200, 245, 66, 0);
   }
   .showcase-card:hover {
-    transform: translateY(-6px);
     border-color: var(--accent);
     box-shadow: 6px 8px 0 rgba(200, 245, 66, 0.16);
   }
@@ -754,10 +755,9 @@
     border: 1.5px solid var(--border-hi);
     border-radius: 16px;
     padding: 26px 22px;
-    transition: transform 0.25s var(--spring), border-color 0.2s;
+    transition: border-color 0.2s;
   }
   .stat-card:hover {
-    transform: translateY(-3px);
     border-color: var(--accent);
   }
   .stat-num {
@@ -790,10 +790,9 @@
     display: flex;
     flex-direction: column;
     gap: 14px;
-    transition: transform 0.25s var(--spring), border-color 0.2s, box-shadow 0.25s var(--spring);
+    transition: border-color 0.2s, box-shadow 0.25s var(--spring);
   }
   .skill-card:hover {
-    transform: translateY(-4px);
     border-color: var(--accent);
     box-shadow: 4px 5px 0 rgba(200, 245, 66, 0.14);
   }
@@ -1027,14 +1026,14 @@
 <main class="container">
   <!-- HERO -->
   <section id="hero">
-    <div class="hero-tag">Available for freelance &amp; collaborations</div>
-    <h1 class="hero-name">Mehul<br>Kumar<span class="accent">.</span></h1>
+    <div class="hero-tag hero-enter">Available for freelance &amp; collaborations</div>
+    <h1 class="hero-name"><span class="hero-line hero-enter">Mehul</span><br><span class="hero-line hero-enter">Kumar<span class="accent">.</span></span></h1>
     <div class="hero-bottom">
-      <p class="hero-bio">
+      <p class="hero-bio hero-enter">
         <strong>BCA Student</strong> &amp; web developer based in <strong>Delhi, India.</strong><br>
         Building responsive web apps, clean interfaces, and AI-assisted products.
       </p>
-      <div class="hero-ctas">
+      <div class="hero-ctas hero-enter">
         <a href="#projects" class="btn-primary fx-trigger">
           Explore Projects
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
@@ -1067,7 +1066,7 @@
 
     <div class="projects-grid" id="projects-grid">
       <!-- Project 1: Punchout -->
-      <article class="showcase-card reveal" data-category="web-app" data-search="punchout habit tracker receipt localstorage html5 css3 javascript">
+      <article class="showcase-card" data-category="web-app" data-search="punchout habit tracker receipt localstorage html5 css3 javascript">
         <div class="card-stage fx-trigger" onclick="openProjectModal('punchout')">
           <span class="stage-badge">Web App</span>
           <div class="preview-punchout">
@@ -1110,7 +1109,7 @@
       </article>
 
       <!-- Project 2: NCR Diagnostic -->
-      <article class="showcase-card reveal" data-category="client" data-search="ncr diagnostics thyrocare blood test home collection clinic website responsive html5 css3 vercel">
+      <article class="showcase-card" data-category="client" data-search="ncr diagnostics thyrocare blood test home collection clinic website responsive html5 css3 vercel">
         <div class="card-stage fx-trigger" onclick="openProjectModal('ncr')">
           <span class="stage-badge">Client Work</span>
           <div class="preview-ncr">
@@ -1155,7 +1154,7 @@
       </article>
 
       <!-- Project 3: StudyStack -->
-      <article class="showcase-card reveal" data-category="web-app" data-search="studystack study planner skill gap tracker roadmap localstorage html5 css3 javascript vercel">
+      <article class="showcase-card" data-category="web-app" data-search="studystack study planner skill gap tracker roadmap localstorage html5 css3 javascript vercel">
         <div class="card-stage fx-trigger" onclick="openProjectModal('studystack')">
           <span class="stage-badge">Web App</span>
           <div class="preview-studystack">
@@ -1576,6 +1575,75 @@
     });
   }, { threshold: 0.08 });
   document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // Anime.js Motion (transform & opacity only, < 700ms, respects prefers-reduced-motion)
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!prefersReducedMotion && window.anime) {
+    const { animate, stagger } = window.anime;
+
+    // 1. Hero headline staggered entrance (420ms + 240ms max stagger = 660ms)
+    animate('.hero-enter', {
+      opacity: [0, 1],
+      translateY: [18, 0],
+      duration: 420,
+      delay: stagger(60),
+      ease: 'outCubic'
+    });
+
+    // 2. Scroll-triggered reveals for project cards (once only)
+    const projectCards = document.querySelectorAll('.showcase-card');
+    projectCards.forEach(card => {
+      card.style.opacity = '0';
+      card.style.transform = 'translateY(20px)';
+    });
+    const projectObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          animate(entry.target, {
+            opacity: [0, 1],
+            translateY: [20, 0],
+            duration: 500,
+            ease: 'outCubic'
+          });
+          projectObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1 });
+    projectCards.forEach(card => projectObserver.observe(card));
+
+    // 2b. Scroll-triggered reveals for skill chips (once only)
+    const skillChips = document.querySelectorAll('.skill-chip');
+    skillChips.forEach(chip => {
+      chip.style.opacity = '0';
+      chip.style.transform = 'translateY(10px)';
+    });
+    const skillObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const chips = entry.target.querySelectorAll('.skill-chip');
+          animate(chips, {
+            opacity: [0, 1],
+            translateY: [10, 0],
+            duration: 360,
+            delay: stagger(35),
+            ease: 'outCubic'
+          });
+          skillObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15 });
+    document.querySelectorAll('.skill-card').forEach(card => skillObserver.observe(card));
+
+    // 3. Hover feedback on cards (transform only, 240ms–260ms)
+    document.querySelectorAll('.showcase-card, .skill-card, .stat-card').forEach(card => {
+      card.addEventListener('mouseenter', () => {
+        animate(card, { translateY: -5, duration: 240, ease: 'outCubic' });
+      });
+      card.addEventListener('mouseleave', () => {
+        animate(card, { translateY: 0, duration: 260, ease: 'outCubic' });
+      });
+    });
+  }
 </script>
 </body>
 </html>
