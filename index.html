@@ -23,6 +23,13 @@
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/animejs@4.5.0/dist/bundles/anime.umd.min.js"></script>
+<script>
+  if (window.anime && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.documentElement.classList.add('anim');
+    setTimeout(function () { document.documentElement.classList.remove('anim'); }, 2500);
+  }
+</script>
+<noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -979,6 +986,8 @@
     opacity: 1;
     transform: translateY(0);
   }
+  @media (hover: hover) { .skill-card.visible:hover { transform: translateY(-5px); } }
+  .anim .hero-enter { opacity: 0; }
 
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
@@ -1218,20 +1227,16 @@
       </div>
       <div class="stats-grid reveal">
         <div class="stat-card">
-          <div class="stat-num">2+</div>
-          <div class="stat-label">Years coding</div>
+          <div class="stat-num">3</div>
+          <div class="stat-label">Live projects</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">1</div>
+          <div class="stat-label">Client website</div>
         </div>
         <div class="stat-card">
           <div class="stat-num">2+</div>
           <div class="stat-label">Hackathons</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-num">4</div>
-          <div class="stat-label">Core skill areas</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-num">∞</div>
-          <div class="stat-label">Always learning</div>
         </div>
       </div>
     </div>
@@ -1337,7 +1342,6 @@
 <footer>
   <div class="container footer-inner">
     <span>© 2026 Mehul Kumar · Delhi, India</span>
-    <span>Option A · Single-File Motion + Sakuga VFX</span>
   </div>
 </footer>
 
@@ -1635,14 +1639,16 @@
     document.querySelectorAll('.skill-card').forEach(card => skillObserver.observe(card));
 
     // 3. Hover feedback on cards (transform only, 240ms–260ms)
-    document.querySelectorAll('.showcase-card, .skill-card, .stat-card').forEach(card => {
-      card.addEventListener('mouseenter', () => {
-        animate(card, { translateY: -5, duration: 240, ease: 'outCubic' });
+    if (window.matchMedia('(hover: hover)').matches) {
+      document.querySelectorAll('.showcase-card, .stat-card').forEach(card => {
+        card.addEventListener('mouseenter', () => {
+          animate(card, { translateY: -5, duration: 240, ease: 'outCubic' });
+        });
+        card.addEventListener('mouseleave', () => {
+          animate(card, { translateY: 0, duration: 260, ease: 'outCubic' });
+        });
       });
-      card.addEventListener('mouseleave', () => {
-        animate(card, { translateY: 0, duration: 260, ease: 'outCubic' });
-      });
-    });
+    }
   }
 </script>
 </body>
