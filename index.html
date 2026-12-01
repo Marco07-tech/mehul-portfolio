@@ -665,6 +665,68 @@
     font-weight: 700;
   }
 
+  /* Letterbloom Mini-UI Preview */
+  .preview-letterbloom {
+    width: 100%;
+    max-width: 340px;
+    background: #141413;
+    border: 1.5px solid var(--border-hi);
+    border-radius: 14px;
+    padding: 18px 20px 14px;
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5);
+    transition: transform 0.35s var(--spring);
+    position: relative;
+  }
+  .showcase-card:hover .preview-letterbloom {
+    transform: scale(1.03) rotate(-0.8deg);
+  }
+  .lb-stage {
+    position: relative;
+    height: 112px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .lb-word {
+    font-family: Georgia, serif;
+    font-style: italic;
+    font-size: 48px;
+    line-height: 1;
+    color: var(--text);
+    letter-spacing: -0.02em;
+    position: relative;
+    z-index: 1;
+    user-select: none;
+  }
+  .lb-poppies {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+    pointer-events: none;
+  }
+  .lb-poppies .lb-flower {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 0.35s var(--spring);
+  }
+  .showcase-card:hover .lb-poppies .lb-flower {
+    transform: scale(1.1);
+  }
+  .lb-meta {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px solid #242422;
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
   /* Card Footer (MotionSites compact style + tags) */
   .card-body {
     padding: 20px 22px 22px;
@@ -1063,7 +1125,7 @@
 
     <div class="filter-bar reveal">
       <div class="filter-pills" id="filter-pills">
-        <button class="filter-pill active fx-trigger" data-filter="all" type="button">All (3)</button>
+        <button class="filter-pill active fx-trigger" data-filter="all" type="button">All</button>
         <button class="filter-pill fx-trigger" data-filter="web-app" type="button">Web Apps</button>
         <button class="filter-pill fx-trigger" data-filter="client" type="button">Client Work</button>
       </div>
@@ -1074,9 +1136,77 @@
     </div>
 
     <div class="projects-grid" id="projects-grid">
+      <!-- Project 1: Letterbloom -->
+      <article class="showcase-card" data-project="letterbloom" data-category="web-app" data-search="letterbloom generative typography garden poppy flowers canvas poster export webcodecs localstorage html5 javascript vercel">
+        <div class="card-stage fx-trigger" role="button" tabindex="0" aria-label="Open details for Letterbloom">
+          <span class="stage-badge">Creative Web App</span>
+          <div class="preview-letterbloom">
+            <div class="lb-stage">
+              <span class="lb-word">bloom</span>
+              <svg class="lb-poppies" viewBox="0 0 260 110" aria-hidden="true">
+                <g stroke="#5a7d4c" stroke-width="1.5" fill="none">
+                  <path d="M58 92 Q54 62 50 38"/>
+                  <path d="M128 84 Q130 56 126 26"/>
+                  <path d="M198 88 Q202 60 206 36"/>
+                </g>
+                <g class="lb-flower" transform="translate(50,36)">
+                  <circle cx="-5" cy="-2" r="7" fill="#D9603A"/>
+                  <circle cx="5" cy="-2" r="7" fill="#D9603A"/>
+                  <circle cx="0" cy="4" r="7" fill="#D9603A"/>
+                  <circle cx="0" cy="0" r="3" fill="#231815"/>
+                </g>
+                <g class="lb-flower" transform="translate(126,24)">
+                  <circle cx="-6" cy="-2" r="8" fill="#D9603A"/>
+                  <circle cx="6" cy="-2" r="8" fill="#D9603A"/>
+                  <circle cx="0" cy="5" r="8" fill="#D9603A"/>
+                  <circle cx="0" cy="0" r="3.5" fill="#231815"/>
+                </g>
+                <g class="lb-flower" transform="translate(206,34)">
+                  <circle cx="-5" cy="-2" r="6.5" fill="#D9603A"/>
+                  <circle cx="5" cy="-2" r="6.5" fill="#D9603A"/>
+                  <circle cx="0" cy="4" r="6.5" fill="#D9603A"/>
+                  <circle cx="0" cy="0" r="2.8" fill="#231815"/>
+                </g>
+              </svg>
+            </div>
+            <div class="lb-meta">
+              <span>Poster Studio</span>
+              <span>PNG · SVG · MP4</span>
+            </div>
+          </div>
+          <span class="stage-hint">Click for details &amp; QR</span>
+        </div>
+        <div class="card-body">
+          <div class="card-top-row">
+            <div>
+              <h3 class="card-title">Letterbloom</h3>
+              <div class="card-category">Generative Typography · Web App</div>
+            </div>
+            <div class="card-actions">
+              <button class="icon-btn fx-trigger card-qr-btn" type="button" title="Show QR Code" aria-label="Show QR Code for Letterbloom">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z"/></svg>
+              </button>
+              <a class="icon-btn fx-trigger" href="https://letterbloom-gamma.vercel.app/" target="_blank" rel="noopener" title="Visit live site">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              </a>
+            </div>
+          </div>
+          <p class="card-desc">
+            A generative typography garden: type a word and poppies grow from the letters, space cuts the stems and backspace withers them. Includes a poster studio, shareable links, and PNG, SVG, MP4 and replay export.
+          </p>
+          <div class="card-tags">
+            <span class="tag">HTML5 Canvas</span>
+            <span class="tag">JavaScript</span>
+            <span class="tag">WebCodecs</span>
+            <span class="tag">LocalStorage</span>
+            <span class="tag">Vercel</span>
+          </div>
+        </div>
+      </article>
+
       <!-- Project 1: Punchout -->
-      <article class="showcase-card" data-category="web-app" data-search="punchout habit tracker receipt localstorage html5 css3 javascript">
-        <div class="card-stage fx-trigger" onclick="openProjectModal('punchout')">
+      <article class="showcase-card" data-project="punchout" data-category="web-app" data-search="punchout habit tracker receipt localstorage html5 css3 javascript">
+        <div class="card-stage fx-trigger" role="button" tabindex="0" aria-label="Open details for Punchout">
           <span class="stage-badge">Web App</span>
           <div class="preview-punchout">
             <div class="po-head">
@@ -1097,7 +1227,7 @@
               <div class="card-category">Daily Habit Tracker · Web App</div>
             </div>
             <div class="card-actions">
-              <button class="icon-btn fx-trigger" type="button" title="Show QR Code" onclick="openQrModal('Punchout', 'https://marco07-tech.github.io/Punchout/')">
+              <button class="icon-btn fx-trigger card-qr-btn" type="button" title="Show QR Code" aria-label="Show QR Code for Punchout">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z"/></svg>
               </button>
               <a class="icon-btn fx-trigger" href="https://marco07-tech.github.io/Punchout/" target="_blank" rel="noopener" title="Visit live site">
@@ -1118,8 +1248,8 @@
       </article>
 
       <!-- Project 2: NCR Diagnostic -->
-      <article class="showcase-card" data-category="client" data-search="ncr diagnostics thyrocare blood test home collection clinic website responsive html5 css3 vercel">
-        <div class="card-stage fx-trigger" onclick="openProjectModal('ncr')">
+      <article class="showcase-card" data-project="ncr" data-category="client" data-search="ncr diagnostics thyrocare blood test home collection clinic website responsive html5 css3 vercel">
+        <div class="card-stage fx-trigger" role="button" tabindex="0" aria-label="Open details for NCR Diagnostics">
           <span class="stage-badge">Client Work</span>
           <div class="preview-ncr">
             <div class="ncr-top">
@@ -1142,7 +1272,7 @@
               <div class="card-category">Thyrocare Partner · Client Website</div>
             </div>
             <div class="card-actions">
-              <button class="icon-btn fx-trigger" type="button" title="Show QR Code" onclick="openQrModal('NCR Diagnostics', 'https://thyrocareweb.vercel.app/')">
+              <button class="icon-btn fx-trigger card-qr-btn" type="button" title="Show QR Code" aria-label="Show QR Code for NCR Diagnostics">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z"/></svg>
               </button>
               <a class="icon-btn fx-trigger" href="https://thyrocareweb.vercel.app/" target="_blank" rel="noopener" title="Visit live site">
@@ -1163,8 +1293,8 @@
       </article>
 
       <!-- Project 3: StudyStack -->
-      <article class="showcase-card" data-category="web-app" data-search="studystack study planner skill gap tracker roadmap localstorage html5 css3 javascript vercel">
-        <div class="card-stage fx-trigger" onclick="openProjectModal('studystack')">
+      <article class="showcase-card" data-project="studystack" data-category="web-app" data-search="studystack study planner skill gap tracker roadmap localstorage html5 css3 javascript vercel">
+        <div class="card-stage fx-trigger" role="button" tabindex="0" aria-label="Open details for StudyStack">
           <span class="stage-badge">Web App</span>
           <div class="preview-studystack">
             <div class="ss-banner">
@@ -1191,7 +1321,7 @@
               <div class="card-category">Study Planner &amp; Skill Tracker · Web App</div>
             </div>
             <div class="card-actions">
-              <button class="icon-btn fx-trigger" type="button" title="Show QR Code" onclick="openQrModal('StudyStack', 'https://studystack-ruby.vercel.app/')">
+              <button class="icon-btn fx-trigger card-qr-btn" type="button" title="Show QR Code" aria-label="Show QR Code for StudyStack">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z"/></svg>
               </button>
               <a class="icon-btn fx-trigger" href="https://studystack-ruby.vercel.app/" target="_blank" rel="noopener" title="Visit live site">
@@ -1227,7 +1357,7 @@
       </div>
       <div class="stats-grid reveal">
         <div class="stat-card">
-          <div class="stat-num">3</div>
+          <div class="stat-num">4</div>
           <div class="stat-label">Live projects</div>
         </div>
         <div class="stat-card">
@@ -1260,6 +1390,7 @@
           <span class="skill-chip">CSS3</span>
           <span class="skill-chip">JavaScript</span>
           <span class="skill-chip">LocalStorage</span>
+          <span class="skill-chip">Canvas API</span>
         </div>
       </div>
 
@@ -1327,7 +1458,7 @@
           </div>
           <span style="color:var(--accent);font-size:20px;">→</span>
         </a>
-        <button type="button" class="contact-item fx-trigger" onclick="openQrModal('Mehul Kumar Portfolio', 'https://mehul-portfolio-nine.vercel.app/')">
+        <button type="button" id="quick-share-btn" class="contact-item fx-trigger">
           <div style="text-align:left;">
             <div class="contact-type">Quick Share</div>
             <div class="contact-val">Scan QR to jump to website</div>
@@ -1346,7 +1477,7 @@
 </footer>
 
 <!-- Project Detail / QR Modal -->
-<div class="modal-backdrop" id="modal-backdrop" role="dialog" aria-modal="true">
+<div class="modal-backdrop" id="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
   <div class="modal-card">
     <div class="modal-head">
       <div>
@@ -1370,6 +1501,12 @@
 <script>
   // Project Data
   const PROJECTS = {
+    letterbloom: {
+      title: 'Letterbloom',
+      sub: 'Generative Typography · Web App',
+      desc: 'A generative typography garden: type a word and poppies grow from the letters, space cuts the stems and backspace withers them. Includes a poster studio, shareable links, and PNG, SVG, MP4 and replay export. Built with HTML5 Canvas, WebCodecs video export and URL-based state, designed and iterated with AI-assisted development.',
+      url: 'https://letterbloom-gamma.vercel.app/'
+    },
     punchout: {
       title: 'Punchout',
       sub: 'Daily Habit Tracker · Web App',
@@ -1485,6 +1622,8 @@
   // Filter + Search
   let activeFilter = 'all';
   const cards = Array.from(document.querySelectorAll('.showcase-card'));
+  const allFilterPill = document.querySelector('.filter-pill[data-filter="all"]');
+  if (allFilterPill) allFilterPill.textContent = `All (${cards.length})`;
   const searchInput = document.getElementById('project-search');
 
   function applyFilters() {
@@ -1515,7 +1654,9 @@
   const modalCopy = document.getElementById('modal-copy');
   const qrContainer = document.getElementById('qr-container');
   const qrUrlLabel = document.getElementById('qr-url-label');
+  const modalCloseBtn = document.getElementById('modal-close');
   let currentUrl = '';
+  let lastFocusedElement = null;
 
   function renderQr(url) {
     qrContainer.innerHTML = '';
@@ -1530,6 +1671,21 @@
     qrUrlLabel.textContent = url;
   }
 
+  function showModal() {
+    lastFocusedElement = document.activeElement;
+    backdrop.classList.add('open');
+    requestAnimationFrame(() => modalCloseBtn.focus());
+  }
+
+  function closeModal() {
+    if (!backdrop.classList.contains('open')) return;
+    backdrop.classList.remove('open');
+    if (lastFocusedElement && typeof lastFocusedElement.focus === 'function') {
+      lastFocusedElement.focus();
+    }
+    lastFocusedElement = null;
+  }
+
   function openProjectModal(key) {
     const p = PROJECTS[key];
     if (!p) return;
@@ -1539,7 +1695,7 @@
     modalDesc.textContent = p.desc;
     modalVisit.href = p.url;
     renderQr(p.url);
-    backdrop.classList.add('open');
+    showModal();
   }
 
   function openQrModal(title, url) {
@@ -1549,18 +1705,59 @@
     modalDesc.textContent = 'Point your phone camera at the QR code below to jump directly to the live website.';
     modalVisit.href = url;
     renderQr(url);
-    backdrop.classList.add('open');
+    showModal();
   }
+
+  // Wire project cards (.card-stage + QR icon button) and keyboard activation
+  document.querySelectorAll('.showcase-card').forEach(card => {
+    const key = card.dataset.project;
+    if (!key) return;
+    const stage = card.querySelector('.card-stage');
+    const qrBtn = card.querySelector('.card-qr-btn');
+    if (stage) {
+      stage.addEventListener('click', () => openProjectModal(key));
+      stage.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.code === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          e.stopPropagation();
+          openProjectModal(key);
+        }
+      });
+    }
+    if (qrBtn) {
+      qrBtn.addEventListener('click', () => openProjectModal(key));
+    }
+  });
 
   document.getElementById('open-site-qr').addEventListener('click', () => {
     openQrModal('Mehul Kumar Portfolio', 'https://mehul-portfolio-nine.vercel.app/');
   });
-  document.getElementById('modal-close').addEventListener('click', () => backdrop.classList.remove('open'));
+  document.getElementById('quick-share-btn').addEventListener('click', () => {
+    openQrModal('Mehul Kumar Portfolio', 'https://mehul-portfolio-nine.vercel.app/');
+  });
+  modalCloseBtn.addEventListener('click', closeModal);
   backdrop.addEventListener('click', (e) => {
-    if (e.target === backdrop) backdrop.classList.remove('open');
+    if (e.target === backdrop) closeModal();
   });
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') backdrop.classList.remove('open');
+    if (!backdrop.classList.contains('open')) return;
+    if (e.key === 'Escape') {
+      closeModal();
+      return;
+    }
+    if (e.key === 'Tab') {
+      const focusables = backdrop.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])');
+      if (!focusables.length) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
   });
   modalCopy.addEventListener('click', () => {
     if (!currentUrl) return;
