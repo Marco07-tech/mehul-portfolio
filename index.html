@@ -20,9 +20,17 @@
 <meta name="twitter:image" content="https://mehul-portfolio-nine.vercel.app/og-image.png">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23080808'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23c8f542' font-family='sans-serif' font-weight='800' font-size='28'%3EMK%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/animejs@4.5.0/dist/bundles/anime.umd.min.js"></script>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+  }
+}
+</script>
 <script>
   if (window.anime && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     document.documentElement.classList.add('anim');
@@ -46,6 +54,18 @@
     --muted: #8a877f;
     --muted2: #4a4843;
     --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+    /* Typography & Type Scale */
+    --font-display: 'Syne', sans-serif;
+    --font-body: 'Plus Jakarta Sans', sans-serif;
+    --font-mono: 'DM Mono', monospace;
+    --text-xs: 0.75rem;
+    --text-sm: 0.875rem;
+    --text-base: 1rem;
+    --text-lg: 1.125rem;
+    --text-xl: 1.375rem;
+    --text-2xl: clamp(1.75rem, 3.2vw, 2.5rem);
+    --text-hero: clamp(3rem, 8vw, 6.25rem);
   }
 
   html { scroll-behavior: smooth; }
@@ -53,9 +73,13 @@
   body {
     background: var(--bg);
     color: var(--text);
-    font-family: 'Syne', sans-serif;
+    font-family: var(--font-body);
+    font-size: var(--text-base);
     overflow-x: hidden;
-    line-height: 1.5;
+    line-height: 1.55;
+  }
+  h1, h2, h3, .hero-name, .section-heading, .card-title, .modal-title, .contact-big, .nav-logo, .stat-num {
+    font-family: var(--font-display);
   }
 
   @media (pointer: fine) {
@@ -120,19 +144,51 @@
     z-index: 0;
   }
 
-  /* Navigation */
+  /* Full-screen Three.js background & static CSS gradient fallback (behind everything) */
+  #bg-three,
+  #bg-fallback {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    z-index: -1;
+  }
+  #bg-fallback {
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    background:
+      radial-gradient(60% 50% at 18% 22%, rgba(200, 245, 66, 0.08), transparent 70%),
+      radial-gradient(50% 45% at 82% 28%, rgba(255, 95, 168, 0.06), transparent 70%),
+      radial-gradient(55% 50% at 52% 82%, rgba(245, 200, 66, 0.05), transparent 72%),
+      var(--bg);
+  }
+  body.bg-static #bg-fallback {
+    opacity: 1;
+  }
+  body.bg-static #bg-three {
+    display: none;
+  }
+
+  /* Floating Pill Navigation + Active Section Indicator */
   nav {
     position: fixed;
-    top: 0; left: 0; right: 0;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
     z-index: 100;
-    padding: 16px 48px;
+    width: fit-content;
+    max-width: calc(100% - 32px);
+    padding: 8px 10px 8px 20px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 20px;
-    border-bottom: 1px solid var(--border);
+    gap: 24px;
+    border-radius: 999px;
+    border: 1px solid var(--border-hi);
     background: rgba(8, 8, 8, 0.82);
     backdrop-filter: blur(14px);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
   }
   .nav-logo {
     font-size: 19px;
@@ -143,15 +199,40 @@
     display: inline-flex;
     align-items: center;
     gap: 2px;
+    flex-shrink: 0;
   }
   .nav-logo span { color: var(--accent); }
 
   .nav-links {
+    position: relative;
     display: flex;
-    gap: 28px;
+    align-items: center;
+    gap: 4px;
     list-style: none;
   }
+  /* Sliding pill behind whichever section link is currently active */
+  .nav-indicator {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: 0;
+    border-radius: 999px;
+    background: rgba(200, 245, 66, 0.12);
+    border: 1px solid rgba(200, 245, 66, 0.45);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.34s var(--spring), width 0.34s var(--spring), opacity 0.2s ease;
+  }
+  body.vfx-off .nav-indicator {
+    transition: none;
+  }
   .nav-links a {
+    position: relative;
+    z-index: 1;
+    display: inline-block;
+    padding: 7px 14px;
+    border-radius: 999px;
     font-family: 'DM Mono', monospace;
     font-size: 12px;
     color: var(--muted);
@@ -159,8 +240,10 @@
     letter-spacing: 0.08em;
     text-transform: uppercase;
     transition: color 0.2s;
+    white-space: nowrap;
   }
-  .nav-links a:hover { color: var(--accent); }
+  .nav-links a:hover,
+  .nav-links a.active { color: var(--accent); }
 
   .nav-actions {
     display: flex;
@@ -428,6 +511,7 @@
     gap: 24px;
   }
   .showcase-card {
+    position: relative;
     background: var(--surface);
     border: 1.5px solid var(--border-hi);
     border-radius: 20px;
@@ -436,6 +520,32 @@
     flex-direction: column;
     transition: border-color 0.2s, box-shadow 0.3s var(--spring);
     box-shadow: 0 0 0 rgba(200, 245, 66, 0);
+  }
+  /* Soft radial spotlight that follows the cursor over each project card */
+  .showcase-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 5;
+    opacity: 0;
+    background: radial-gradient(
+      360px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+      rgba(200, 245, 66, 0.12),
+      transparent 65%
+    );
+    transition: opacity 0.25s ease;
+  }
+  .showcase-card.spotlight-active::after {
+    opacity: 1;
+  }
+  /* Smooth spring-back when the pointer leaves a tilted card */
+  .showcase-card.is-resetting {
+    transition: border-color 0.2s, box-shadow 0.3s var(--spring), transform 0.38s var(--spring);
+  }
+  body.vfx-off .showcase-card::after {
+    display: none;
   }
   .showcase-card:hover {
     border-color: var(--accent);
@@ -493,176 +603,64 @@
     transform: translateY(0);
   }
 
-  /* Punchout Mini-UI Preview */
-  .preview-punchout {
+  /* Clean Device-Frame Mockup for Project Screenshots (Punchout, NCR, StudyStack) */
+  .device-frame {
     width: 100%;
-    max-width: 340px;
-    background: #f5efe2;
-    color: #2b2118;
-    border: 2.5px solid #2b2118;
+    max-width: 440px;
     border-radius: 12px;
-    padding: 14px 16px;
-    box-shadow: 5px 5px 0 #2b2118;
-    font-family: 'DM Mono', monospace;
-    transition: transform 0.35s var(--spring);
-  }
-  .showcase-card:hover .preview-punchout {
-    transform: scale(1.03) rotate(-1deg);
-  }
-  .po-head {
-    display: flex;
-    justify-content: space-between;
-    font-size: 10px;
-    font-weight: 500;
-    border-bottom: 1.5px dashed #2b2118;
-    padding-bottom: 8px;
-    margin-bottom: 10px;
-  }
-  .po-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-size: 11px;
-    padding: 5px 0;
-  }
-  .po-chip {
-    background: #7dd3fc;
-    color: #1e1b18;
-    border: 1.5px solid #2b2118;
-    border-radius: 6px;
-    padding: 2px 7px;
-    font-size: 9px;
-    font-weight: 700;
-  }
-  .po-bar {
-    margin-top: 10px;
-    height: 8px;
-    background: #e2d9c8;
-    border: 1.5px solid #2b2118;
-    border-radius: 999px;
     overflow: hidden;
-  }
-  .po-fill {
-    width: 72%;
-    height: 100%;
-    background: #2b2118;
-    transition: width 0.5s var(--spring);
-  }
-  .showcase-card:hover .po-fill { width: 92%; }
-
-  /* NCR Diagnostic Mini-UI Preview */
-  .preview-ncr {
-    width: 100%;
-    max-width: 340px;
-    background: #0f172a;
-    color: #f8fafc;
-    border: 1.5px solid #334155;
-    border-radius: 14px;
-    padding: 16px;
+    border: 1px solid var(--border-hi);
+    background: #0a0a0a;
     box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
-    transition: transform 0.35s var(--spring);
+    transition: transform 0.35s var(--spring), border-color 0.25s ease;
   }
-  .showcase-card:hover .preview-ncr {
-    transform: scale(1.03) rotate(1deg);
+  .showcase-card:hover .device-frame {
+    transform: translateY(-2px);
+    border-color: var(--muted2);
   }
-  .ncr-top {
+  .device-bar {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    margin-bottom: 12px;
+    gap: 6px;
+    padding: 8px 12px;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
   }
-  .ncr-brand {
-    font-weight: 800;
-    font-size: 13px;
-    color: #38bdf8;
+  .device-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--muted2);
+    flex-shrink: 0;
   }
-  .ncr-pill {
-    font-family: 'DM Mono', monospace;
-    font-size: 9px;
-    padding: 3px 8px;
-    border-radius: 999px;
-    background: rgba(56, 189, 248, 0.14);
-    color: #38bdf8;
-    border: 1px solid rgba(56, 189, 248, 0.3);
-  }
-  .ncr-cards {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-  }
-  .ncr-mini {
-    background: #1e293b;
-    border: 1px solid #334155;
-    border-radius: 8px;
-    padding: 10px;
-    font-family: 'DM Mono', monospace;
+  .device-url {
+    margin-left: 6px;
+    font-family: var(--font-mono);
     font-size: 10px;
-    color: #cbd5e1;
-  }
-  .ncr-mini strong {
-    display: block;
-    color: #f8fafc;
-    font-size: 11px;
-    margin-bottom: 2px;
-  }
-
-  /* StudyStack Mini-UI Preview */
-  .preview-studystack {
-    width: 100%;
-    max-width: 340px;
-    background: #fefcf3;
-    color: #111111;
-    border: 2.5px solid #111111;
-    border-radius: 12px;
+    color: var(--muted);
+    white-space: nowrap;
     overflow: hidden;
-    box-shadow: 5px 5px 0 #111111;
-    transition: transform 0.35s var(--spring);
+    text-overflow: ellipsis;
   }
-  .showcase-card:hover .preview-studystack {
-    transform: scale(1.03) rotate(-0.8deg);
+  .device-screen {
+    aspect-ratio: 16 / 10;
+    background: var(--surface);
+    overflow: hidden;
   }
-  .ss-banner {
-    background: #fde047;
-    border-bottom: 2px solid #111111;
-    padding: 9px 14px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-size: 12px;
-    font-weight: 800;
+  .device-screen img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.4s var(--spring);
   }
-  .ss-badge {
-    font-family: 'DM Mono', monospace;
-    font-size: 9px;
-    background: #f9a8d4;
-    border: 1.5px solid #111111;
-    border-radius: 6px;
-    padding: 2px 7px;
+  .showcase-card:hover .device-screen img {
+    transform: scale(1.03);
   }
-  .ss-body {
-    padding: 12px 14px;
-    font-family: 'DM Mono', monospace;
-    font-size: 10px;
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-  }
-  .ss-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    background: #ffffff;
-    border: 1.5px solid #111111;
-    border-radius: 7px;
-    padding: 6px 9px;
-  }
-  .ss-chip-blue {
-    background: #7dd3fc;
-    border: 1.5px solid #111111;
-    border-radius: 5px;
-    padding: 1px 6px;
-    font-size: 9px;
-    font-weight: 700;
+  body.vfx-off .device-frame,
+  body.vfx-off .device-screen img {
+    transition: none;
+    transform: none;
   }
 
   /* Letterbloom Mini-UI Preview */
@@ -938,6 +936,16 @@
     transform: translateX(6px);
     border-color: var(--accent);
   }
+  /* Let JS drive the magnetic hover & press transform on the main email button when VFX is ON */
+  #contact-email-btn:hover {
+    transform: none;
+  }
+  #contact-email-btn.is-magnetic-reset {
+    transition: transform 0.35s var(--spring), border-color 0.2s;
+  }
+  body.vfx-off #contact-email-btn:hover {
+    transform: translateX(6px);
+  }
   .contact-type {
     font-family: 'DM Mono', monospace;
     font-size: 10px;
@@ -985,6 +993,8 @@
   .modal-card {
     width: 100%;
     max-width: 560px;
+    max-height: 90vh;
+    overflow-y: auto;
     background: var(--surface);
     border: 1.5px solid var(--border-hi);
     border-radius: 22px;
@@ -992,6 +1002,9 @@
     box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
     animation: popIn 0.28s var(--spring);
     position: relative;
+  }
+  body.vfx-off .modal-card {
+    animation: none;
   }
   @keyframes popIn {
     from { opacity: 0; transform: scale(0.92) translateY(12px); }
@@ -1024,11 +1037,41 @@
   .qr-box svg, .qr-box img { display: block; width: 180px; height: 180px; }
   .qr-center { text-align: center; }
   .modal-desc {
-    font-family: 'DM Mono', monospace;
+    font-family: var(--font-mono);
     font-size: 12.5px;
     line-height: 1.8;
     color: var(--muted);
-    margin-bottom: 18px;
+    margin-bottom: 16px;
+  }
+  /* Three short case-study lines inside each project's detail modal */
+  .modal-case {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+  .modal-case-row {
+    display: grid;
+    grid-template-columns: 145px 1fr;
+    gap: 10px;
+    align-items: baseline;
+    font-size: var(--text-sm);
+    line-height: 1.5;
+  }
+  .modal-case-label {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .modal-case-val {
+    color: var(--text);
+    font-size: 13px;
   }
   .modal-footer {
     display: flex;
@@ -1038,7 +1081,7 @@
     margin-top: 20px;
   }
 
-  /* Scroll reveal */
+  /* Scroll reveal (transform & opacity only) */
   .reveal {
     opacity: 0;
     transform: translateY(22px);
@@ -1047,6 +1090,11 @@
   .reveal.visible {
     opacity: 1;
     transform: translateY(0);
+  }
+  body.vfx-off .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
   @media (hover: hover) { .skill-card.visible:hover { transform: translateY(-5px); } }
   .anim .hero-enter { opacity: 0; }
@@ -1064,10 +1112,13 @@
     }
   }
   @media (max-width: 720px) {
-    nav { padding: 14px 20px; }
+    nav { top: 12px; padding: 7px 10px 7px 16px; gap: 14px; }
     .nav-links { display: none; }
     .container { padding: 0 20px; }
     section.block { padding: 76px 0; }
+    .card-stage { padding: 14px; }
+    .modal-card { padding: 20px; }
+    .modal-case-row { grid-template-columns: 1fr; gap: 3px; }
   }
 </style>
 </head>
@@ -1075,11 +1126,14 @@
 
 <div class="cursor" id="cursor"></div>
 <canvas id="sakuga-fx"></canvas>
+<div id="bg-fallback" aria-hidden="true"></div>
+<canvas id="bg-three" aria-hidden="true"></canvas>
 <div class="grid-bg"></div>
 
 <nav>
   <a class="nav-logo" href="#hero">MK<span>.</span></a>
   <ul class="nav-links">
+    <li class="nav-indicator" aria-hidden="true"></li>
     <li><a href="#projects">Projects</a></li>
     <li><a href="#about">About</a></li>
     <li><a href="#skills">Skills</a></li>
@@ -1208,15 +1262,16 @@
       <article class="showcase-card" data-project="punchout" data-category="web-app" data-search="punchout habit tracker receipt localstorage html5 css3 javascript">
         <div class="card-stage fx-trigger" role="button" tabindex="0" aria-label="Open details for Punchout">
           <span class="stage-badge">Web App</span>
-          <div class="preview-punchout">
-            <div class="po-head">
-              <span>ORDER #0042</span>
-              <span>DAILY MANIFEST</span>
+          <div class="device-frame">
+            <div class="device-bar" aria-hidden="true">
+              <span class="device-dot"></span>
+              <span class="device-dot"></span>
+              <span class="device-dot"></span>
+              <span class="device-url">marco07-tech.github.io/Punchout</span>
             </div>
-            <div class="po-row"><span>01 · Code 60m</span><span class="po-chip">PUNCHED</span></div>
-            <div class="po-row"><span>02 · Gym Session</span><span class="po-chip">PUNCHED</span></div>
-            <div class="po-row"><span>03 · Water 3L</span><span class="po-chip">PENDING</span></div>
-            <div class="po-bar"><div class="po-fill"></div></div>
+            <div class="device-screen">
+              <img src="/assets/screens/punchout.webp" alt="Punchout daily habit tracker screenshot" width="1280" height="800" loading="lazy" decoding="async">
+            </div>
           </div>
           <span class="stage-hint">Click for details &amp; QR</span>
         </div>
@@ -1251,16 +1306,15 @@
       <article class="showcase-card" data-project="ncr" data-category="client" data-search="ncr diagnostics thyrocare blood test home collection clinic website responsive html5 css3 vercel">
         <div class="card-stage fx-trigger" role="button" tabindex="0" aria-label="Open details for NCR Diagnostics">
           <span class="stage-badge">Client Work</span>
-          <div class="preview-ncr">
-            <div class="ncr-top">
-              <span class="ncr-brand">NCR Diagnostics.</span>
-              <span class="ncr-pill">Thyrocare Partner</span>
+          <div class="device-frame">
+            <div class="device-bar" aria-hidden="true">
+              <span class="device-dot"></span>
+              <span class="device-dot"></span>
+              <span class="device-dot"></span>
+              <span class="device-url">thyrocareweb.vercel.app</span>
             </div>
-            <div class="ncr-cards">
-              <div class="ncr-mini"><strong>Home Collection</strong>6 AM – 1 PM Slots</div>
-              <div class="ncr-mini"><strong>Packages</strong>Full Body &amp; Panels</div>
-              <div class="ncr-mini"><strong>24h Reports</strong>Email &amp; SMS</div>
-              <div class="ncr-mini"><strong>Service Area</strong>Delhi &amp; Noida</div>
+            <div class="device-screen">
+              <img src="/assets/screens/ncr-diagnostics.webp" alt="NCR Diagnostics client website screenshot" width="1280" height="800" loading="lazy" decoding="async">
             </div>
           </div>
           <span class="stage-hint">Click for details &amp; QR</span>
@@ -1296,20 +1350,15 @@
       <article class="showcase-card" data-project="studystack" data-category="web-app" data-search="studystack study planner skill gap tracker roadmap localstorage html5 css3 javascript vercel">
         <div class="card-stage fx-trigger" role="button" tabindex="0" aria-label="Open details for StudyStack">
           <span class="stage-badge">Web App</span>
-          <div class="preview-studystack">
-            <div class="ss-banner">
-              <span>StudyStack</span>
-              <span class="ss-badge">8 TECH ROLES</span>
+          <div class="device-frame">
+            <div class="device-bar" aria-hidden="true">
+              <span class="device-dot"></span>
+              <span class="device-dot"></span>
+              <span class="device-dot"></span>
+              <span class="device-url">studystack-ruby.vercel.app</span>
             </div>
-            <div class="ss-body">
-              <div class="ss-row">
-                <span>Role: Web Developer</span>
-                <span class="ss-chip-blue">74% READY</span>
-              </div>
-              <div class="ss-row">
-                <span>Weekly Schedule</span>
-                <span class="ss-chip-blue">2h / DAY</span>
-              </div>
+            <div class="device-screen">
+              <img src="/assets/screens/studystack.webp" alt="StudyStack study planner screenshot" width="1280" height="800" loading="lazy" decoding="async">
             </div>
           </div>
           <span class="stage-hint">Click for details &amp; QR</span>
@@ -1349,7 +1398,7 @@
     <div class="about-grid">
       <div class="reveal">
         <div class="section-label">About Me</div>
-        <h2 class="section-heading">Developer<br>in progress.</h2>
+        <h2 class="section-heading">Learning by<br>shipping real things.</h2>
         <p class="about-text">
           I'm a <strong>BCA student</strong> from Delhi with a passion for turning ideas into real, usable products. I focus on <strong>responsive web development</strong>, <strong>JavaScript-powered interactive web apps</strong>, and <strong>AI-assisted development</strong> to ship faster and cleaner.<br><br>
           I believe in learning by building — every project sharpens my problem-solving and engineering instincts.
@@ -1357,15 +1406,15 @@
       </div>
       <div class="stats-grid reveal">
         <div class="stat-card">
-          <div class="stat-num">4</div>
+          <div class="stat-num" data-target="4">4</div>
           <div class="stat-label">Live projects</div>
         </div>
         <div class="stat-card">
-          <div class="stat-num">1</div>
+          <div class="stat-num" data-target="1">1</div>
           <div class="stat-label">Client website</div>
         </div>
         <div class="stat-card">
-          <div class="stat-num">2+</div>
+          <div class="stat-num" data-target="2" data-suffix="+">2+</div>
           <div class="stat-label">Hackathons</div>
         </div>
       </div>
@@ -1420,16 +1469,6 @@
           <span class="skill-chip">Prompt Engineering</span>
         </div>
       </div>
-
-      <div class="skill-card reveal">
-        <div class="skill-head">
-          <div class="skill-title">Engineering</div>
-          <span class="skill-num">04</span>
-        </div>
-        <div class="skill-chips">
-          <span class="skill-chip">Problem Solving</span>
-        </div>
-      </div>
     </div>
   </section>
 
@@ -1444,7 +1483,7 @@
         </p>
       </div>
       <div class="contact-list reveal">
-        <a href="mailto:Mehulkr89@gmail.com" class="contact-item fx-trigger">
+        <a href="mailto:Mehulkr89@gmail.com" id="contact-email-btn" class="contact-item fx-trigger">
           <div>
             <div class="contact-type">Email</div>
             <div class="contact-val">Mehulkr89@gmail.com</div>
@@ -1487,6 +1526,20 @@
       <button class="icon-btn" type="button" id="modal-close" aria-label="Close modal">✕</button>
     </div>
     <p class="modal-desc" id="modal-desc"></p>
+    <div class="modal-case" id="modal-case">
+      <div class="modal-case-row">
+        <span class="modal-case-label">Problem</span>
+        <span class="modal-case-val" id="modal-problem"></span>
+      </div>
+      <div class="modal-case-row">
+        <span class="modal-case-label">What I built</span>
+        <span class="modal-case-val" id="modal-built"></span>
+      </div>
+      <div class="modal-case-row">
+        <span class="modal-case-label">What I would improve</span>
+        <span class="modal-case-val" id="modal-improve"></span>
+      </div>
+    </div>
     <div class="qr-center">
       <div class="qr-box" id="qr-container"></div>
       <div style="font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);" id="qr-url-label"></div>
@@ -1499,30 +1552,42 @@
 </div>
 
 <script>
-  // Project Data
+  // Project Data (replace the placeholder Problem / What I built / What I would improve lines with your own text)
   const PROJECTS = {
     letterbloom: {
       title: 'Letterbloom',
       sub: 'Generative Typography · Web App',
       desc: 'A generative typography garden: type a word and poppies grow from the letters, space cuts the stems and backspace withers them. Includes a poster studio, shareable links, and PNG, SVG, MP4 and replay export. Built with HTML5 Canvas, WebCodecs video export and URL-based state, designed and iterated with AI-assisted development.',
+      problem: 'Placeholder — add the problem Letterbloom solves.',
+      built: 'Placeholder — add what you built for Letterbloom.',
+      improve: 'Placeholder — add what you would improve next.',
       url: 'https://letterbloom-gamma.vercel.app/'
     },
     punchout: {
       title: 'Punchout',
       sub: 'Daily Habit Tracker · Web App',
       desc: 'A retro store-receipt themed daily habit tracker ("Daily Manifest") featuring a completion progress ring, streak & rest-day tracking, category presets, custom day scheduling, and interval reminders.',
+      problem: 'Placeholder — add the problem Punchout solves.',
+      built: 'Placeholder — add what you built for Punchout.',
+      improve: 'Placeholder — add what you would improve next.',
       url: 'https://marco07-tech.github.io/Punchout/'
     },
     ncr: {
       title: 'NCR Diagnostics',
       sub: 'Thyrocare Partner · Client Website',
       desc: 'A responsive client website for NCR Diagnostics (Authorized Thyrocare Partner) — featuring doorstep blood sample collection in Delhi & Noida, health checkup packages, morning slot booking via WhatsApp/call, and 24-hour digital reports.',
+      problem: 'Placeholder — add the problem NCR Diagnostics solved.',
+      built: 'Placeholder — add what you built for NCR Diagnostics.',
+      improve: 'Placeholder — add what you would improve next.',
       url: 'https://thyrocareweb.vercel.app/'
     },
     studystack: {
       title: 'StudyStack',
       sub: 'Study Planner & Skill Tracker · Web App',
       desc: 'A neo-brutalist career-role study planner and skill-gap tracker across 8 target tech roles — featuring readiness percentage, hour estimates, curated YouTube resource links, customizable weekly schedules, and browser LocalStorage persistence.',
+      problem: 'Placeholder — add the problem StudyStack solves.',
+      built: 'Placeholder — add what you built for StudyStack.',
+      improve: 'Placeholder — add what you would improve next.',
       url: 'https://studystack-ruby.vercel.app/'
     }
   };
@@ -1541,9 +1606,33 @@
   // Sakuga 2D Canvas VFX (impact bursts on click)
   const canvas = document.getElementById('sakuga-fx');
   const ctx = canvas.getContext('2d');
-  let vfxEnabled = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let vfxEnabled = !reducedMotionQuery.matches;
   const vfxToggle = document.getElementById('vfx-toggle');
   const particles = [];
+
+  function syncVfxState() {
+    const active = vfxEnabled && !reducedMotionQuery.matches;
+    vfxToggle.textContent = vfxEnabled ? 'VFX: ON' : 'VFX: OFF';
+    vfxToggle.classList.toggle('active', vfxEnabled);
+    // Add a body class so CSS effects (like spotlight and spring transitions) also turn off
+    document.body.classList.toggle('vfx-off', !active);
+    window.dispatchEvent(new CustomEvent('vfxchange', { detail: { active } }));
+    if (!active) {
+      document.querySelectorAll('.showcase-card').forEach(card => {
+        card.classList.remove('spotlight-active', 'is-resetting');
+        card.style.transform = '';
+      });
+      const emailBtn = document.getElementById('contact-email-btn');
+      if (emailBtn) {
+        emailBtn.classList.remove('is-magnetic-reset');
+        emailBtn.style.transform = '';
+      }
+      document.querySelectorAll('.stat-num[data-target]').forEach(el => {
+        el.textContent = `${el.dataset.target}${el.dataset.suffix || ''}`;
+      });
+    }
+  }
 
   function resizeCanvas() {
     canvas.width = window.innerWidth;
@@ -1552,13 +1641,15 @@
   resizeCanvas();
   window.addEventListener('resize', resizeCanvas);
 
-  vfxToggle.textContent = vfxEnabled ? 'VFX: ON' : 'VFX: OFF';
-  vfxToggle.classList.toggle('active', vfxEnabled);
+  syncVfxState();
   vfxToggle.addEventListener('click', (e) => {
     vfxEnabled = !vfxEnabled;
-    vfxToggle.textContent = vfxEnabled ? 'VFX: ON' : 'VFX: OFF';
-    vfxToggle.classList.toggle('active', vfxEnabled);
-    if (vfxEnabled) spawnBurst(e.clientX, e.clientY);
+    syncVfxState();
+    if (vfxEnabled && !reducedMotionQuery.matches) spawnBurst(e.clientX, e.clientY);
+  });
+  reducedMotionQuery.addEventListener('change', () => {
+    if (reducedMotionQuery.matches) vfxEnabled = false;
+    syncVfxState();
   });
 
   function spawnBurst(x, y) {
@@ -1650,6 +1741,10 @@
   const modalTitle = document.getElementById('modal-title');
   const modalSub = document.getElementById('modal-sub');
   const modalDesc = document.getElementById('modal-desc');
+  const modalCase = document.getElementById('modal-case');
+  const modalProblem = document.getElementById('modal-problem');
+  const modalBuilt = document.getElementById('modal-built');
+  const modalImprove = document.getElementById('modal-improve');
   const modalVisit = document.getElementById('modal-visit');
   const modalCopy = document.getElementById('modal-copy');
   const qrContainer = document.getElementById('qr-container');
@@ -1693,6 +1788,10 @@
     modalTitle.textContent = p.title;
     modalSub.textContent = p.sub;
     modalDesc.textContent = p.desc;
+    modalProblem.textContent = p.problem || '';
+    modalBuilt.textContent = p.built || '';
+    modalImprove.textContent = p.improve || '';
+    modalCase.style.display = 'flex';
     modalVisit.href = p.url;
     renderQr(p.url);
     showModal();
@@ -1703,6 +1802,7 @@
     modalTitle.textContent = title;
     modalSub.textContent = 'Scan QR Code to open on mobile';
     modalDesc.textContent = 'Point your phone camera at the QR code below to jump directly to the live website.';
+    modalCase.style.display = 'none';
     modalVisit.href = url;
     renderQr(url);
     showModal();
@@ -1766,16 +1866,157 @@
     setTimeout(() => { modalCopy.textContent = 'Copy Link'; }, 1500);
   });
 
-  // Scroll Reveal
-  const observer = new IntersectionObserver((entries) => {
+  // Scroll Reveal (transform & opacity only, respects VFX toggle & prefers-reduced-motion)
+  // Watches .reveal blocks as they enter the viewport and fades/slides them in once.
+  const revealObserver = new IntersectionObserver((entries) => {
+    const canAnimate = vfxEnabled && !reducedMotionQuery.matches;
     entries.forEach((entry, i) => {
-      if (entry.isIntersecting) {
+      if (!entry.isIntersecting) return;
+      if (!canAnimate) {
+        entry.target.classList.add('visible');
+      } else {
         setTimeout(() => entry.target.classList.add('visible'), i * 60);
-        observer.unobserve(entry.target);
       }
+      revealObserver.unobserve(entry.target);
     });
   }, { threshold: 0.08 });
-  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+  // About Stats: Rolling-Counter Animation (triggers once on scroll into view)
+  // Counts each stat (4, 1, 2+) smoothly from 0 up to its target when .stats-grid appears.
+  (function initStatCounters() {
+    const statsGrid = document.querySelector('.stats-grid');
+    const statNums = Array.from(document.querySelectorAll('.stat-num[data-target]'));
+    if (!statsGrid || !statNums.length) return;
+
+    let hasRun = false;
+
+    function animateCounter(el, target, suffix, duration) {
+      const start = performance.now();
+      function step(now) {
+        if (!vfxEnabled || reducedMotionQuery.matches) {
+          el.textContent = `${target}${suffix}`;
+          return;
+        }
+        const progress = Math.min((now - start) / duration, 1);
+        // Ease-out cubic so the numbers roll fast at first and settle gently
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const value = Math.round(eased * target);
+        el.textContent = `${value}${suffix}`;
+        if (progress < 1) {
+          requestAnimationFrame(step);
+        } else {
+          el.textContent = `${target}${suffix}`;
+        }
+      }
+      requestAnimationFrame(step);
+    }
+
+    const statsObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting || hasRun) return;
+        hasRun = true;
+        statsObserver.unobserve(statsGrid);
+
+        if (!vfxEnabled || reducedMotionQuery.matches) {
+          statNums.forEach(el => {
+            el.textContent = `${el.dataset.target}${el.dataset.suffix || ''}`;
+          });
+          return;
+        }
+
+        statNums.forEach((el, idx) => {
+          const target = Number(el.dataset.target) || 0;
+          const suffix = el.dataset.suffix || '';
+          el.textContent = `0${suffix}`;
+          animateCounter(el, target, suffix, 650 + idx * 120);
+        });
+      });
+    }, { threshold: 0.25 });
+
+    statsObserver.observe(statsGrid);
+  })();
+
+  // Contact Email Button: Magnetic Hover & Subtle Press Animation
+  // Gently pulls the main email button toward the cursor on hover and scales it down
+  // slightly when pressed. Disabled when VFX is OFF or prefers-reduced-motion is set.
+  (function initMagneticEmailButton() {
+    const emailBtn = document.getElementById('contact-email-btn');
+    if (!emailBtn || !window.matchMedia('(hover: hover)').matches) return;
+
+    let isHovered = false;
+    let isPressed = false;
+    let offsetX = 0;
+    let offsetY = 0;
+
+    function applyButtonTransform() {
+      if (!vfxEnabled || reducedMotionQuery.matches) {
+        emailBtn.classList.remove('is-magnetic-reset');
+        emailBtn.style.transform = '';
+        return;
+      }
+      const scale = isPressed ? 0.97 : 1;
+      emailBtn.style.transform = `translate3d(${offsetX.toFixed(2)}px, ${offsetY.toFixed(2)}px, 0) scale(${scale})`;
+    }
+
+    emailBtn.addEventListener('mousemove', (e) => {
+      if (!vfxEnabled || reducedMotionQuery.matches) return;
+      isHovered = true;
+      const rect = emailBtn.getBoundingClientRect();
+      const relX = e.clientX - (rect.left + rect.width / 2);
+      const relY = e.clientY - (rect.top + rect.height / 2);
+
+      // Keep the magnetic pull subtle (max ~10px horizontal, ~6px vertical)
+      offsetX = Math.max(-10, Math.min(10, relX * 0.14));
+      offsetY = Math.max(-6, Math.min(6, relY * 0.22));
+
+      emailBtn.classList.remove('is-magnetic-reset');
+      applyButtonTransform();
+    });
+
+    emailBtn.addEventListener('pointerdown', () => {
+      if (!vfxEnabled || reducedMotionQuery.matches) return;
+      isPressed = true;
+      emailBtn.classList.remove('is-magnetic-reset');
+      applyButtonTransform();
+    });
+
+    window.addEventListener('pointerup', () => {
+      if (!isPressed) return;
+      isPressed = false;
+      if (!vfxEnabled || reducedMotionQuery.matches) {
+        emailBtn.style.transform = '';
+        return;
+      }
+      emailBtn.classList.add('is-magnetic-reset');
+      if (!isHovered) {
+        offsetX = 0;
+        offsetY = 0;
+      }
+      applyButtonTransform();
+    });
+
+    emailBtn.addEventListener('mouseleave', () => {
+      isHovered = false;
+      isPressed = false;
+      offsetX = 0;
+      offsetY = 0;
+      if (!vfxEnabled || reducedMotionQuery.matches) {
+        emailBtn.classList.remove('is-magnetic-reset');
+        emailBtn.style.transform = '';
+        return;
+      }
+      emailBtn.classList.add('is-magnetic-reset');
+      applyButtonTransform();
+    });
+
+    emailBtn.addEventListener('transitionend', (e) => {
+      if (e.propertyName === 'transform' && !isHovered && !isPressed) {
+        emailBtn.classList.remove('is-magnetic-reset');
+        emailBtn.style.transform = '';
+      }
+    });
+  })();
 
   // Anime.js Motion (transform & opacity only, < 700ms, respects prefers-reduced-motion)
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1835,9 +2076,10 @@
     }, { threshold: 0.15 });
     document.querySelectorAll('.skill-card').forEach(card => skillObserver.observe(card));
 
-    // 3. Hover feedback on cards (transform only, 240ms–260ms)
+    // 3. Hover feedback on stat cards (transform only, 240ms–260ms)
+    // Project cards handle their own lift + 3D tilt below so transforms don't conflict.
     if (window.matchMedia('(hover: hover)').matches) {
-      document.querySelectorAll('.showcase-card, .stat-card').forEach(card => {
+      document.querySelectorAll('.stat-card').forEach(card => {
         card.addEventListener('mouseenter', () => {
           animate(card, { translateY: -5, duration: 240, ease: 'outCubic' });
         });
@@ -1847,6 +2089,146 @@
       });
     }
   }
+
+  // Floating Pill Nav: Active-Section Indicator
+  // Watches page scroll position and slides the highlight pill behind the link
+  // for whichever section (#projects, #about, #skills, #contact) is currently in view.
+  (function initNavIndicator() {
+    const navLinksWrap = document.querySelector('.nav-links');
+    const indicator = document.querySelector('.nav-indicator');
+    const navLinks = Array.from(document.querySelectorAll('.nav-links a[href^="#"]'));
+    if (!navLinksWrap || !indicator || !navLinks.length) return;
+
+    const sections = navLinks
+      .map(link => document.querySelector(link.getAttribute('href')))
+      .filter(Boolean);
+
+    let activeId = null;
+    let ticking = false;
+
+    function moveIndicatorTo(link) {
+      if (!link || navLinksWrap.offsetParent === null) {
+        indicator.style.opacity = '0';
+        return;
+      }
+      indicator.style.width = `${link.offsetWidth}px`;
+      indicator.style.transform = `translateX(${link.offsetLeft}px)`;
+      indicator.style.opacity = '1';
+    }
+
+    function updateActiveSection() {
+      ticking = false;
+      const scrollTrigger = window.scrollY + window.innerHeight * 0.35;
+      const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40;
+
+      let nextId = null;
+      if (atBottom && sections.length) {
+        nextId = sections[sections.length - 1].id;
+      } else {
+        for (const section of sections) {
+          if (section.offsetTop <= scrollTrigger) {
+            nextId = section.id;
+          }
+        }
+      }
+
+      if (nextId !== activeId) {
+        activeId = nextId;
+        navLinks.forEach(link => {
+          const isMatch = link.getAttribute('href') === `#${activeId}`;
+          link.classList.toggle('active', isMatch);
+        });
+      }
+
+      const activeLink = navLinks.find(link => link.classList.contains('active'));
+      moveIndicatorTo(activeLink);
+    }
+
+    function requestUpdate() {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(updateActiveSection);
+      }
+    }
+
+    window.addEventListener('scroll', requestUpdate, { passive: true });
+    window.addEventListener('resize', requestUpdate);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(requestUpdate);
+    }
+    updateActiveSection();
+  })();
+
+  // Project Cards: Cursor-Following Spotlight & Subtle 3D Tilt
+  // Tracks the pointer inside each project card to move a soft radial glow (--spot-x / --spot-y)
+  // and tilt the card slightly in 3D toward the cursor. Disabled when VFX is OFF or reduced motion is on.
+  (function initCardSpotlightAndTilt() {
+    if (!window.matchMedia('(hover: hover)').matches) return;
+    const maxTiltDeg = 4.5;
+
+    document.querySelectorAll('.showcase-card').forEach(card => {
+      let frameId = null;
+      let latestEvent = null;
+
+      function applyCardMotion() {
+        frameId = null;
+        if (!latestEvent || !vfxEnabled || reducedMotionQuery.matches) return;
+
+        const rect = card.getBoundingClientRect();
+        const x = latestEvent.clientX - rect.left;
+        const y = latestEvent.clientY - rect.top;
+
+        // Position the CSS radial spotlight at the cursor coordinates
+        card.style.setProperty('--spot-x', `${x}px`);
+        card.style.setProperty('--spot-y', `${y}px`);
+        card.classList.add('spotlight-active');
+
+        // Convert cursor position to a -0.5..0.5 range for subtle 3D rotation
+        const normX = x / rect.width - 0.5;
+        const normY = y / rect.height - 0.5;
+        const rotateY = (normX * maxTiltDeg * 2).toFixed(2);
+        const rotateX = (-normY * maxTiltDeg * 2).toFixed(2);
+
+        card.classList.remove('is-resetting');
+        card.style.transform = `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-4px)`;
+      }
+
+      card.addEventListener('mousemove', (e) => {
+        if (!vfxEnabled || reducedMotionQuery.matches) return;
+        latestEvent = e;
+        if (!frameId) {
+          frameId = requestAnimationFrame(applyCardMotion);
+        }
+      });
+
+      card.addEventListener('mouseleave', () => {
+        if (frameId) {
+          cancelAnimationFrame(frameId);
+          frameId = null;
+        }
+        latestEvent = null;
+        card.classList.remove('spotlight-active');
+
+        if (!vfxEnabled || reducedMotionQuery.matches) {
+          card.classList.remove('is-resetting');
+          card.style.transform = '';
+          return;
+        }
+
+        // Spring smoothly back to flat when the pointer leaves
+        card.classList.add('is-resetting');
+        card.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg) translateY(0px)';
+      });
+
+      card.addEventListener('transitionend', (e) => {
+        if (e.propertyName === 'transform' && card.classList.contains('is-resetting')) {
+          card.classList.remove('is-resetting');
+          card.style.transform = '';
+        }
+      });
+    });
+  })();
 </script>
+<script type="module" src="./bg-scene.js"></script>
 </body>
 </html>
